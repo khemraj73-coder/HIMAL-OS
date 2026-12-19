@@ -4,6 +4,7 @@ xserver-xorg-video-all
 xserver-xorg-input-all
 lightdm
 lightdm-gtk-greeter
+lightdm-gtk-greeter-settings
 xfce4
 xfce4-goodies
 xfce4-terminal
@@ -26,4 +27,3 @@ papirus-icon-theme
 arc-theme
 x11-xserver-utils
 xclip
-slick-greeter
