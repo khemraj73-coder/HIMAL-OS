@@ -2,81 +2,106 @@
 
 **Light as Windows 7. Ready like Windows 11.**
 
-HIMAL OS is an open-source operating system project aimed at delivering a familiar, lightweight desktop experience with the hardware and software support people expect from a modern OS.
+HIMAL OS is an open-source desktop operating system project aimed at a familiar, lightweight experience with the hardware and app support people expect from a modern OS.
 
-> Status: **Early concept / project bootstrap**. This repository currently defines the vision, architecture direction, and roadmap for HIMAL OS.
+> Status: **v0.1 Alpha (bootstrap/build scaffold)**. The repo includes the project vision, architecture decisions, a Debian live-build image scaffold, branding, and a desktop mockup.
 
 ## Why HIMAL OS
 
-Many PCs still work well but feel slow on heavy modern systems. HIMAL OS aims to bring back the speed and simplicity of the Windows 7 era while supporting modern hardware, security expectations, and everyday applications.
+Many PCs still work well but feel slow on heavy modern systems. HIMAL OS brings back the speed and simplicity of the Windows 7 era while supporting modern hardware, security expectations, and everyday applications.
 
 ## Goals
 
 - **Lightweight**: fast boot, low idle RAM/CPU use, responsive on older hardware.
-- **Familiar desktop**: clean, classic desktop workflow inspired by Windows 7 simplicity.
-- **Modern compatibility**: support for current hardware, file systems, networking, and app ecosystems.
-- **Secure by default**: sensible security model, updates, and signed releases.
-- **Practical**: easy installer, drivers, and everyday usability.
+- **Familiar desktop**: classic workflow (taskbar, start menu, tray, file manager).
+- **Modern compatibility**: current hardware, networking, browsers, codecs, Flatpak/AppImage.
+- **Secure by default**: firewall, updates, optional disk encryption, signed-release path.
+- **Practical**: graphical installer and everyday usability.
 
-## Target Experience
+## What "Win7 light / Win11 support" means
 
-| Area | HIMAL OS target |
+| Area | Target |
 |---|---|
 | Feel | Simple, fast, no clutter |
-| UI | Classic desktop (taskbar, start menu, system tray, file manager) |
-| Performance | Usable on low-end/older PCs |
-| Hardware | UEFI boot, modern GPUs/Wi-Fi/Bluetooth/storage where possible |
-| Apps | Modern browser, office, media, and developer tools |
-| Updates | Reliable system and app updates |
+| UI | Classic desktop layout (Win7-inspired) |
+| Performance | Usable on 4 GB RAM class machines (2 GB target where possible) |
+| Boot | UEFI + legacy BIOS fallback (x86_64) |
+| Hardware | Modern Wi-Fi/Bluetooth/audio/GPU via Linux drivers |
+| Apps | Firefox, media codecs, Flatpak/AppImage, office/PDF tools |
+| Files | ext4 default + NTFS/exFAT interoperability |
 
-## Planned Technical Direction
+## Technical Direction (v0.1)
 
-The project is being bootstrapped with a pragmatic, Linux-based foundation to reach real hardware/app compatibility quickly, while keeping room for custom components.
+- **Base**: Debian 12 (bookworm) + Linux kernel (see [docs/DECISIONS.md](docs/DECISIONS.md))
+- **Build**: Debian `live-build` (reproducible ISO scaffold)
+- **Desktop MVP**: Xfce 4.18 themed for a Windows 7-like layout (HIMAL Shell planned post-v0.1)
+- **Display**: X11/Xfce session now; Wayland path evaluated post-MVP
+- **Packaging**: Debian packages + Flatpak + AppImage
+- **Installer**: Calamares
 
-- **Base**: Linux kernel + curated userspace
-- **Display**: Wayland (with X11 compatibility layer for legacy apps)
-- **Packaging**: native packages + Flatpak/AppImage support
-- **Installer**: graphical installer for everyday users
-- **Desktop shell**: custom lightweight HIMAL desktop environment
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for details.
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Repository Layout
 
 ```text
 HIMAL-OS/
-├── branding/      # Name, logo, visual identity
-├── desktop/       # Desktop shell, themes, UI components
-├── docs/          # Vision, architecture, roadmap, build notes
-├── installer/     # Installer and first-boot experience
-├── kernel/        # Kernel configs/patches (as the project evolves)
-├── packages/      # Package definitions and app selections
-├── scripts/       # Build and development scripts
-└── system/        # Base system configuration and services
+├── branding/      # Logo, palette, identity
+├── build/         # live-build config (package lists, hooks, includes)
+├── desktop/       # Desktop layout spec + UI mockup
+├── docs/          # Vision, architecture, decisions, roadmap, build
+├── installer/     # Installer notes/config (Calamares)
+├── kernel/        # Kernel config/patch notes
+├── packages/      # Package/app selection notes
+├── scripts/       # bootstrap/build/test scripts
+└── system/        # Base system config
 ```
 
-## Roadmap (High Level)
+## Quick Start (build an ISO)
 
-1. **Foundation** - define specs, branding, repo structure, build host setup.
-2. **Bootable base** - minimal bootable image with kernel + init + shell.
-3. **Desktop MVP** - taskbar, start menu, file manager, settings, network.
-4. **Hardware & drivers** - graphics, Wi-Fi, audio, Bluetooth, power management.
-5. **App support** - browser, media codecs, Flatpak/AppImage, common apps.
-6. **Installer & release** - stable ISO, updater, docs.
+> Requires a Debian/Ubuntu Linux host (or WSL2 Debian). Building is not supported natively on Windows.
 
-Full roadmap: [docs/ROADMAP.md](docs/ROADMAP.md).
+```bash
+git clone https://github.com/khemraj73-coder/HIMAL-OS.git
+cd HIMAL-OS
+sudo ./scripts/bootstrap.sh
+sudo ./scripts/build-iso.sh
+```
+
+Test the built ISO in QEMU:
+
+```bash
+./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
+```
+
+## Desktop Mockup
+
+Open `desktop/mockup/index.html` in a browser to see the HIMAL desktop concept.
+
+## Roadmap
+
+- [x] Project vision and repository bootstrap
+- [x] Base-system decision (Debian stable + live-build)
+- [x] Initial build scaffold and package selection
+- [x] Branding and desktop concept
+- [ ] Build and boot first ISO on QEMU
+- [ ] Hardware testing (Wi-Fi/GPU/audio/suspend)
+- [ ] HIMAL theme/panel defaults
+- [ ] Installer branding and first-boot setup
+- [ ] v0.1 Alpha ISO release
+
+Full roadmap: [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ## Contributing
 
-HIMAL OS is at the beginning. Contributions are welcome in design, documentation, packaging, desktop UI, and system engineering.
+Contributions are welcome (build, packaging, desktop theming, hardware testing, docs).
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md)
-- Check the roadmap and open an issue before large changes
+- Open an issue before large changes
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE). Individual components added later may carry their own compatible licenses.
+[MIT License](LICENSE). Components added later may carry their own compatible licenses.
 
 ## Name
 
-**HIMAL** (हिमाल) means mountain range in Nepali - a nod to strength, stability, and roots.
+**HIMAL** (हिमाल) means mountain range in Nepali - strength, stability, and roots.

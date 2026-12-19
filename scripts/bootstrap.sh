@@ -1,9 +1,31 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HIMAL OS bootstrap placeholder
-# This script will prepare a build host and fetch base components once the
-# base system direction is finalized (see docs/ARCHITECTURE.md).
+# HIMAL OS build host bootstrap (Debian/Ubuntu)
+# Run with sudo on a Debian/Ubuntu host or WSL2.
 
-echo "HIMAL OS bootstrap is not implemented yet."
-echo "Next: define base system and image build pipeline (Milestone 1)."
+if [ "${EUID:-$(id -u)}" -ne 0 ]; then
+  echo "Please run as root (sudo ./scripts/bootstrap.sh)"
+  exit 1
+fi
+
+apt-get update
+apt-get install -y \
+  live-build \
+  debootstrap \
+  squashfs-tools \
+  xorriso \
+  isolinux \
+  syslinux-efi \
+  grub-pc-bin \
+  grub-efi-amd64-bin \
+  grub-efi-ia32-bin \
+  mtools \
+  dosfstools \
+  qemu-system-x86 \
+  qemu-utils \
+  git \
+  curl \
+  ca-certificates
+
+echo "Bootstrap complete. Next: ./scripts/build-iso.sh"

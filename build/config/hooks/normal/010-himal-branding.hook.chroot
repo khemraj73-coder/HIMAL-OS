@@ -1,0 +1,31 @@
+#!/bin/bash
+set -e
+
+# HIMAL OS branding defaults
+
+if [ -f /etc/os-release ]; then
+  cat > /etc/os-release << 'EOF'
+PRETTY_NAME="HIMAL OS 0.1 (Alpha)"
+NAME="HIMAL OS"
+VERSION_ID="0.1"
+VERSION="0.1 (Alpha)"
+VERSION_CODENAME=alpha
+ID=himalos
+ID_LIKE=debian
+HOME_URL="https://github.com/khemraj73-coder/HIMAL-OS"
+SUPPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
+BUG_REPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
+EOF
+fi
+
+echo "HIMAL OS 0.1 \n \l" > /etc/issue
+echo "HIMAL OS 0.1" > /etc/issue.net
+
+# Default hostname
+echo "himal" > /etc/hostname
+
+# Enable NetworkManager
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl enable NetworkManager || true
+  systemctl enable bluetooth || true
+fi

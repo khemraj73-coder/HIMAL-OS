@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HIMAL OS Desktop Mockup</title>
+  <style>
+    :root {
+      --sky: #3a8dde; --sky2: #7fc3f0; --panel: #e9eef3; --panel2: #d7e2ec;
+      --border: #9fb2c2; --text: #1f2a33; --win: #f7fafc; --title: #2f7fca;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; color: var(--text); height: 100vh; overflow: hidden; }
+    .desktop {
+      height: 100vh;
+      background: linear-gradient(180deg, var(--sky2), var(--sky) 45%, #6ab06a 46%, #4f8f4f 100%);
+      position: relative;
+      padding: 18px;
+    }
+    .icon { width: 84px; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); margin-bottom: 18px; font-size: 13px; }
+    .icon .glyph { width: 44px; height: 44px; margin: 0 auto 6px; border-radius: 10px; background: rgba(255,255,255,.25); border: 1px solid rgba(255,255,255,.35); display: grid; place-items: center; font-size: 22px; }
+    .window {
+      position: absolute; left: 140px; top: 70px; width: min(720px, calc(100vw - 180px)); height: 420px;
+      background: var(--win); border: 1px solid #6f93ad; border-radius: 6px 6px 0 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25); overflow: hidden;
+    }
+    .titlebar {
+      height: 34px; background: linear-gradient(#4a9be0, #2f7fca); color: #fff; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 10px; font-size: 13px; font-weight: 600;
+    }
+    .controls span { display: inline-grid; place-items: center; width: 28px; height: 22px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.25); margin-left: 4px; border-radius: 2px; font-weight: 400; }
+    .controls .close { background: #d96a5a; }
+    .win-body { display: flex; height: calc(100% - 34px); }
+    .sidebar { width: 180px; background: #eef4f9; border-right: 1px solid #d5e1ea; padding: 14px; font-size: 13px; }
+    .sidebar div { padding: 8px 6px; border-radius: 4px; }
+    .sidebar .active { background: #dbeaf6; }
+    .content { padding: 18px; font-size: 14px; line-height: 1.6; }
+    .content h2 { margin: 0 0 8px; font-size: 20px; color: #245f96; }
+    .taskbar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 42px;
+      background: linear-gradient(#edf2f6, #ccd9e4); border-top: 1px solid #aebfcc;
+      display: flex; align-items: center; padding: 0 8px; gap: 8px;
+    }
+    .start {
+      height: 32px; padding: 0 14px 0 10px; border-radius: 16px; border: 1px solid #7fa8c4;
+      background: linear-gradient(#5fb0ea, #2f80c9); color: #fff; font-weight: 700; display: flex; align-items: center; gap: 8px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    .start .logo { width: 18px; height: 18px; background: linear-gradient(#fff, #b9def7); border-radius: 4px; display: inline-block; }
+    .task { height: 30px; padding: 0 12px; border: 1px solid #a9bac8; border-radius: 4px; background: #f4f8fb; font-size: 13px; display: flex; align-items: center; }
+    .task.active { background: #dcebF8; border-color: #7ea7c4; }
+    .spacer { flex: 1; }
+    .tray { font-size: 12px; color: #334; padding: 0 10px; text-align: right; }
+    .label { position: absolute; right: 18px; top: 18px; background: rgba(255,255,255,.85); padding: 10px 14px; border-radius: 8px; font-size: 13px; border: 1px solid rgba(0,0,0,.08); }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <div class="label"><strong>HIMAL OS</strong> desktop concept<br/>Light • Familiar • Modern</div>
+    <div class="icon"><div class="glyph">🖥️</div>This PC</div>
+    <div class="icon"><div class="glyph">📁</div>Files</div>
+    <div class="icon"><div class="glyph">🌐</div>Browser</div>
+    <div class="icon"><div class="glyph">🗑️</div>Recycle</div>
+
+    <div class="window">
+      <div class="titlebar">
+        <div>File Manager - Home</div>
+        <div class="controls"><span>—</span><span>□</span><span class="close">×</span></div>
+      </div>
+      <div class="win-body">
+        <div class="sidebar">
+          <div class="active">Home</div>
+          <div>Documents</div>
+          <div>Downloads</div>
+          <div>Pictures</div>
+          <div>This PC</div>
+        </div>
+        <div class="content">
+          <h2>Welcome to HIMAL OS</h2>
+          <p>A lightweight desktop that feels familiar like Windows 7, built to support modern hardware and apps.</p>
+          <p><strong>Targets:</strong> fast boot, low RAM use, modern browser, Wi-Fi/Bluetooth, Flatpak/AppImage support, and a clean classic workflow.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="taskbar">
+      <div class="start"><span class="logo"></span>HIMAL</div>
+      <div class="task">📁 File Manager</div>
+      <div class="task active">🌐 Firefox</div>
+      <div class="task">⚙ Settings</div>
+      <div class="spacer"></div>
+      <div class="tray">🔊  📶  🔋<br/>10:24 AM</div>
+    </div>
+  </div>
+</body>
+</html>

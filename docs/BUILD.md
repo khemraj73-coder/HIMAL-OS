@@ -1,24 +1,43 @@
-# Build Guide (Bootstrap)
+# Build Guide
 
-HIMAL OS is in the bootstrap phase. Build scripts and image definitions will land as the base system is selected.
+HIMAL OS v0.1 uses Debian `live-build` to produce a bootable ISO.
 
-## Current status
+## Requirements
 
-- No bootable image yet.
-- This repo currently contains project definition, docs, and structure.
+- Debian 12 / Ubuntu 22.04+ host (or WSL2 Debian on Windows)
+- sudo access
+- ~10 GB free disk space
+- Internet connection
 
-## Planned build prerequisites (to be confirmed)
+## Build
 
-- Linux host (or WSL2) for image builds
-- `git`, `curl`, `python3`
-- Container runtime (podman/docker) for reproducible builds
-- QEMU for local testing
+```bash
+git clone https://github.com/khemraj73-coder/HIMAL-OS.git
+cd HIMAL-OS
+sudo ./scripts/bootstrap.sh
+sudo ./scripts/build-iso.sh
+```
 
-## Next build milestone
+Output:
 
-Milestone 1 will publish:
-- a reproducible build script under `scripts/`
-- a minimal bootable x86_64 image
-- QEMU boot instructions
+- `out/himal-os-0.1.0-amd64.iso`
+- `out/*.sha256`
 
-Track progress in [ROADMAP.md](ROADMAP.md).
+## Test (QEMU)
+
+```bash
+./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
+```
+
+## Customize
+
+- Packages: `build/config/package-lists/*.list.chroot`
+- Branding/system files: `build/config/includes.chroot/`
+- Hooks: `build/config/hooks/normal/`
+- Version: set `HIMAL_VERSION` env var before building
+
+## Notes
+
+- First build downloads Debian packages and can take a while.
+- Build on a real Linux filesystem for best results (WSL2 works; avoid building inside a Windows-mounted path for performance).
+- This is an alpha scaffold; hardware validation is tracked in [HARDWARE_SUPPORT.md](HARDWARE_SUPPORT.md).

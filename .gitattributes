@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.hook.chroot text eol=lf
+*.list.chroot text eol=lf
+*.svg text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.html text eol=lf
