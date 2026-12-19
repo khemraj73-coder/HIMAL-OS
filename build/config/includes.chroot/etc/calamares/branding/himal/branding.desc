@@ -1,0 +1,26 @@
+---
+componentName: himal
+
+strings:
+  productName:         "HIMAL OS"
+  shortProductName:    "HIMAL OS"
+  version:             "0.1 Alpha"
+  shortVersion:        "0.1"
+  versionedName:       "HIMAL OS 0.1 Alpha"
+  shortVersionedName:  "HIMAL OS 0.1"
+  bootloaderEntryName: "HIMAL OS"
+  productUrl:          "https://github.com/khemraj73-coder/HIMAL-OS"
+  supportUrl:          "https://github.com/khemraj73-coder/HIMAL-OS/issues"
+  releaseNotesUrl:     "https://github.com/khemraj73-coder/HIMAL-OS/releases"
+
+images:
+  productLogo:         "logo.svg"
+  productIcon:         "logo.svg"
+  productWelcome:      "logo.svg"
+
+slideshow:               "show.qml"
+
+style:
+  SidebarBackground:    "#2F80C9"
+  SidebarText:          "#FFFFFF"
+  SidebarTextCurrent:   "#FFFFFF"

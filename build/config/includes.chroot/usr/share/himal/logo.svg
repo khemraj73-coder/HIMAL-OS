@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="HIMAL OS logo">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2F80C9"/>
+      <stop offset="100%" stop-color="#9FD7F5"/>
+    </linearGradient>
+    <linearGradient id="mount" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5F8FA"/>
+      <stop offset="55%" stop-color="#D7E2EA"/>
+      <stop offset="100%" stop-color="#6B8A9A"/>
+    </linearGradient>
+    <linearGradient id="mount2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DCE8EF"/>
+      <stop offset="100%" stop-color="#5E7C8C"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)"/>
+  <circle cx="392" cy="132" r="34" fill="#FFF4C2" opacity="0.95"/>
+  <path d="M40 390 L170 150 L250 255 L320 170 L472 390 Z" fill="url(#mount2)"/>
+  <path d="M78 390 L210 170 L300 285 L392 390 Z" fill="url(#mount)"/>
+  <path d="M170 150 L210 170 L236 210 L210 196 L190 224 L170 150 Z" fill="#FFFFFF" opacity="0.9"/>
+  <path d="M320 170 L350 214 L320 198 L292 228 Z" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="40" y="372" width="432" height="40" rx="8" fill="#2F6B3F" opacity="0.25"/>
+  <text x="256" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700" text-anchor="middle" fill="#FFFFFF">HIMAL</text>
+</svg>

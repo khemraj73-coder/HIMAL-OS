@@ -73,6 +73,8 @@ Test the built ISO in QEMU:
 ./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
 ```
 
+You can also build via GitHub Actions: **Actions → Build ISO → Run workflow** (or push a `v*` tag). The ISO is uploaded as a workflow artifact.
+
 ## Desktop Mockup
 
 Open `desktop/mockup/index.html` in a browser to see the HIMAL desktop concept.
