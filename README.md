@@ -4,7 +4,7 @@
 
 HIMAL OS is an open-source desktop operating system project aimed at a familiar, lightweight experience with the hardware and app support people expect from a modern OS.
 
-> Status: **v0.1 Alpha (bootstrap/build scaffold)**. The repo includes the project vision, architecture decisions, a Debian live-build image scaffold, branding, and a desktop mockup.
+> Status: **v0.1 Alpha (ISO build passing in CI)**. The repo includes the vision, architecture decisions, a Debian live-build image config, branding, desktop defaults, and a CI-built ISO artifact. Boot/hardware validation is still pending.
 
 ## Why HIMAL OS
 

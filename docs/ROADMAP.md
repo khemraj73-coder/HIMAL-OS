@@ -15,7 +15,7 @@ This roadmap tracks project milestones. Items marked `[x]` are completed in this
 
 - [x] Live-build config scaffold (packages, hooks, includes)
 - [x] CI workflow to build ISO on GitHub Actions
-- [ ] First successful ISO build (CI or local Debian host)
+- [x] First successful ISO build (GitHub Actions)
 - [ ] Boot validation on QEMU/VirtualBox
 - [ ] Install validation (Calamares)
 
