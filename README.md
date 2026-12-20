@@ -11,7 +11,7 @@ Built to be lightweight, simple, and usable for everyone.
 - ✅ Modern drivers, apps, Wi-Fi, Bluetooth, sound, USB support
 - ✅ Windows app compatibility (Wine, best-effort)
 
-> Status: **v0.1 Alpha (buildable ISO scaffold + CI build workflow)**
+> Status: **v0.2.1 Alpha (ISO builds green; release assets being finalized)**
 
 ## Why
 
