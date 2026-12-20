@@ -1,6 +1,8 @@
 [Desktop Entry]
-Name=Windows Apps (Wine)
+Name=Windows Apps
+Name[ne]=विन्डोज एप्स
 Comment=Run Windows applications (best-effort)
+Comment[ne]=विन्डोज एप्स चलाउनुहोस् (Wine)
 Exec=playonlinux
 Icon=wine
 Terminal=false

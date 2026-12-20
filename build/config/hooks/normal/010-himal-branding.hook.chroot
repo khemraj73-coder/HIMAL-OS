@@ -73,7 +73,9 @@ mkdir -p /usr/share/applications
 cat > /usr/share/applications/himal-app-store.desktop << 'EOF'
 [Desktop Entry]
 Name=HIMAL App Store
+Name[ne]=हिमाल एप स्टोर
 Comment=Install apps (Deb/Flatpak)
+Comment[ne]=एप्स स्थापना गर्नुहोस् (Deb/Flatpak)
 Exec=gnome-software %U
 Icon=system-software-install
 Terminal=false

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -e
+echo "Updating HIMAL OS..."
+sudo apt update
+sudo apt -y upgrade
+flatpak update -y 2>/dev/null || true
+echo "Update complete."

@@ -1,6 +1,8 @@
 [Desktop Entry]
 Name=HIMAL Welcome
+Name[ne]=हिमाल स्वागत
 Comment=Welcome and setup guide
+Comment[ne]=स्वागत र सेटअप मार्गदर्शन
 Exec=/usr/local/bin/himal-welcome
 Icon=help-about
 Terminal=false

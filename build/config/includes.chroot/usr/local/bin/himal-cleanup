@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+echo "Cleaning system..."
+sudo apt -y autoremove
+sudo apt -y autoclean
+echo "Cleanup complete."

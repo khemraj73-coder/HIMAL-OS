@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Enable Nepali input (ibus m17n)
+set -e
+gsettings set org.freedesktop.ibus.general preload-engines "['xkb:us::eng', 'm17n:ne:rom']" 2>/dev/null || true
+gsettings set org.freedesktop.ibus.general.hotkey triggers "['<Control>space']" 2>/dev/null || true
+ibus-daemon -drx 2>/dev/null || true
+echo "Nepali input enabled (use Ctrl+Space)."

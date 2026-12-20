@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Update
+Name[ne]=हिमाल अपडेट
+Comment=Update system and apps
+Exec=xfce4-terminal -e "/usr/local/bin/himal-update"
+Icon=software-update-available
+Terminal=false
+Type=Application
+Categories=System;
+StartupNotify=true

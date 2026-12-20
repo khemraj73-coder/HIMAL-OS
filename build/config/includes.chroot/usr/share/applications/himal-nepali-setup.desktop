@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Nepali Keyboard Setup
+Name[ne]=नेपाली किबोर्ड सेटअप
+Comment=Enable Nepali typing (ibus m17n)
+Exec=/usr/local/bin/himal-setup-nepali
+Icon=input-keyboard
+Terminal=false
+Type=Application
+Categories=Settings;
+StartupNotify=true

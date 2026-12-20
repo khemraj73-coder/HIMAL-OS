@@ -1,6 +1,8 @@
 [Desktop Entry]
 Name=HIMAL Backup
+Name[ne]=हिमाल ब्याकअप
 Comment=Backup your files
+Comment[ne]=आफ्ना फाइलहरूको ब्याकअप बनाउनुहोस्
 Exec=xfce4-terminal -e "/usr/local/bin/himal-backup"
 Icon=drive-harddisk
 Terminal=false

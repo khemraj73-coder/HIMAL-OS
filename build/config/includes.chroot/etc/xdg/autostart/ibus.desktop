@@ -1,0 +1,6 @@
+﻿[Desktop Entry]
+Type=Application
+Name=IBus
+Exec=ibus-daemon -drx
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

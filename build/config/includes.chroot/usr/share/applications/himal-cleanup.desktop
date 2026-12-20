@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Cleanup
+Name[ne]=हिमाल क्लिनअप
+Comment=Clean unused files
+Exec=xfce4-terminal -e "/usr/local/bin/himal-cleanup"
+Icon=edit-clear
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true
