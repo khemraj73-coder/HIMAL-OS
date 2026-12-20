@@ -1,5 +1,9 @@
-favorites=firefox-esr.desktop,thunar.desktop,xfce4-terminal.desktop,xfce-settings-manager.desktop
-button-title=HIMAL
+favorites=thunar.desktop,firefox-esr.desktop,xfce-settings-manager.desktop,xfce4-terminal.desktop
+button-title=Start
 button-icon=himal-os
-show-button-title=true
+show-button-title=false
 show-button-icon=true
+launcher-show-name=true
+launcher-show-description=false
+category-show-name=true
+position-search-alternate=true

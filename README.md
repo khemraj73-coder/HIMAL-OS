@@ -21,11 +21,13 @@ Windows 7 feel is simple and fast. HIMAL OS keeps that feel, but uses a modern L
 |---|---|
 | Cost | Free / open-source |
 | Activation | Not required |
-| Look | Windows 7-style taskbar, start menu, window buttons |
-| Performance | Lightweight (Xfce-based MVP) |
-| Apps | Firefox, VLC, file manager, office/PDF tools, Flatpak/AppImage |
-| Hardware | Modern Linux drivers (Wi-Fi, USB, NVMe, Intel/AMD graphics) |
-| Install | Calamares graphical installer |
+| Look | Windows 7-style desktop (panel, Start menu, window buttons, icons/theme) |
+| Performance | Lightweight + fast boot (Xfce, zram, minimal services) |
+| Apps | Firefox, VLC, file manager, PDF/tools, Flatpak/AppImage |
+| Windows apps | Wine + Winetricks (best-effort compatibility) |
+| App Store | **HIMAL App Store** (Flatpak/Flathub catalog) |
+| Hardware | Preinstalled drivers/firmware (Wi-Fi, Bluetooth, sound, USB, NVMe, GPU) |
+| Install | Calamares graphical installer (easy/fast) |
 
 ## Tech (v0.1)
 

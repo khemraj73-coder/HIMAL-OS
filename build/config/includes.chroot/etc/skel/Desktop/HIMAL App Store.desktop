@@ -1,0 +1,8 @@
+﻿[Desktop Entry]
+Version=1.0
+Type=Application
+Name=HIMAL App Store
+Comment=Install apps
+Exec=gnome-software %U
+Icon=system-software-install
+Terminal=false

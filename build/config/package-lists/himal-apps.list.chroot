@@ -14,12 +14,16 @@ file-roller
 unzip
 zip
 p7zip-full
+unrar-free
 ntfs-3g
 exfatprogs
+dosfstools
 flatpak
 gnome-software
 gnome-software-plugin-flatpak
 onboard
+qbittorrent
+transmission-gtk
 # Windows app compatibility (best-effort)
 wine
 wine64

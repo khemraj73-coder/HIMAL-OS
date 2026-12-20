@@ -1,0 +1,8 @@
+﻿[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Computer
+Comment=Browse files and drives
+Exec=thunar computer://
+Icon=computer
+Terminal=false

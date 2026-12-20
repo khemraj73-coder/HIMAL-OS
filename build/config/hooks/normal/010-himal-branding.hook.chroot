@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+
 cat > /etc/os-release << 'EOF'
 PRETTY_NAME="HIMAL OS 0.1 Alpha"
 NAME="HIMAL OS"
@@ -13,11 +14,51 @@ BUG_REPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 EOF
 echo "HIMAL OS 0.1 \n \l" > /etc/issue
 echo "himalos" > /etc/hostname
+
+# Fast boot / light defaults
 if command -v systemctl >/dev/null 2>&1; then
   systemctl enable NetworkManager || true
   systemctl enable bluetooth || true
+  systemctl enable zramswap || true
+  systemctl disable apt-daily.timer || true
+  systemctl disable apt-daily-upgrade.timer || true
+  systemctl disable ModemManager || true
 fi
-# Add Flathub for modern apps (will work after internet connection)
+
+# Make live session easy (lightdm autologin for live user)
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/10-himal.conf << 'EOF'
+[Seat:*]
+greeter-hide-users=false
+autologin-user=himal
+autologin-user-timeout=0
+EOF
+
+# HIMAL App Store branding (gnome-software frontend)
+mkdir -p /usr/share/applications
+cat > /usr/share/applications/himal-app-store.desktop << 'EOF'
+[Desktop Entry]
+Name=HIMAL App Store
+Comment=Install apps (Deb/Flatpak)
+Exec=gnome-software %U
+Icon=system-software-install
+Terminal=false
+Type=Application
+Categories=System;PackageManager;
+StartupNotify=true
+EOF
+
+# Windows 7 look: install GTK/icon themes (best-effort, needs internet during build)
+mkdir -p /usr/share/themes /usr/share/icons
+if command -v git >/dev/null 2>&1; then
+  TMPD=$(mktemp -d)
+  git clone --depth=1 https://github.com/B00merang-Project/Windows-7.git "$TMPD/win7-theme" && cp -r "$TMPD/win7-theme" "/usr/share/themes/Windows 7" || true
+  git clone --depth=1 https://github.com/B00merang-Project/Windows-7-Icons.git "$TMPD/win7-icons" && cp -r "$TMPD/win7-icons" "/usr/share/icons/Windows 7" || true
+  rm -rf "$TMPD"
+fi
+
+# Add Flathub (all major apps available)
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 fi
+
