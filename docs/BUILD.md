@@ -1,43 +1,50 @@
-# Build Guide
+# Build Guide (Personal Use)
 
-HIMAL OS v0.1 uses Debian `live-build` to produce a bootable ISO.
+## 1. Prepare
 
-## Requirements
+- Windows host (Admin PowerShell)
+- Legal Windows 7 SP1 x64 ISO (source)
+- `oscdimg.exe` (Windows ADK Deployment Tools) for ISO creation
+- Enough space (10+ GB)
 
-- Debian 12 / Ubuntu 22.04+ host (or WSL2 Debian on Windows)
-- sudo access
-- ~10 GB free disk space
-- Internet connection
+## 2. Put inputs
 
-## Build
+Recommended layout:
 
-```bash
-git clone https://github.com/khemraj73-coder/HIMAL-OS.git
-cd HIMAL-OS
-sudo ./scripts/bootstrap.sh
-sudo ./scripts/build-iso.sh
+```text
+D:\HIMAL-Work\
+  source\        # extracted Windows 7 ISO contents
+  mount\         # DISM mount point
+  drivers\       # USB3/NVMe/LAN/Wi-Fi drivers (.inf)
+  updates\       # .msu/.cab updates (optional)
+  output\        # final ISO
 ```
 
-Output:
+## 3. Run build
 
-- `out/himal-os-0.1.0-amd64.iso`
-- `out/*.sha256`
-
-## Test (QEMU)
-
-```bash
-./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
+```powershell
+Set-ExecutionPolicy Bypass -Scope Process -Force
+cd path\to\HIMAL-OS\scripts
+.\Build-HimalOS.ps1 -SourceIso "D:\ISOs\Win7SP1x64.iso" -WorkDir "D:\HIMAL-Work" -Edition "Windows 7 Ultimate"
 ```
 
-## Customize
+The script will:
+- copy source files to work dir
+- mount `install.wim` (selected edition index)
+- integrate drivers/updates (if present)
+- apply registry tweaks
+- copy post-install files
+- commit WIM
+- build `HIMAL-OS-Win7-x64.iso` (if `oscdimg` found)
 
-- Packages: `build/config/package-lists/*.list.chroot`
-- Branding/system files: `build/config/includes.chroot/`
-- Hooks: `build/config/hooks/normal/`
-- Version: set `HIMAL_VERSION` env var before building
+## 4. Install
+
+- Create bootable USB with Rufus/Ventoy (personal use).
+- Install normally using your own legal key/license.
+- Run `post-install\Setup-HimalOS.ps1` as admin after first login.
 
 ## Notes
 
-- First build downloads Debian packages and can take a while.
-- Build on a real Linux filesystem for best results (WSL2 works; avoid building inside a Windows-mounted path for performance).
-- This is an alpha scaffold; hardware validation is tracked in [HARDWARE_SUPPORT.md](HARDWARE_SUPPORT.md).
+- Test in a VM first.
+- Keep a backup of your original ISO.
+- If DISM commit fails, discard mount: `DISM /Unmount-Wim /MountDir:D:\HIMAL-Work\mount /Discard`.

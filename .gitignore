@@ -1,32 +1,15 @@
-# Build outputs
-/out/
-/dist/
-/tmp/
+# Work/output (never commit ISOs/WIMs)
+work/
+output/
 *.iso
-*.img
-*.qcow2
-
-# live-build working dirs (keep build/config/ tracked)
-build/*
-!build/config/
-!build/README.md
-build/config/.build/
-build/config/cache/
-build/config/chroot/
-build/config/binary/
-build/config/source/
-build/auto/
-
-# Logs
+*.wim
+*.esd
+*.msu
+*.cab
 *.log
 
-# OS/editor junk
+# OS/editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Tool caches
-.cache/
-__pycache__/
-*.pyc
