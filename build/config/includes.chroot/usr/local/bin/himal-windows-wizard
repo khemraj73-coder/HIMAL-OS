@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+echo "HIMAL Windows App Wizard"
+echo "1) Install common Wine runtime: winetricks corefonts vcrun2019"
+echo "2) Run an EXE: wine /path/to/app.exe"
+echo "3) Use PlayOnLinux for managed apps"
+echo ""
+read -p "Install common runtime now? (y/n): " a
+if [ "$a" = "y" ]; then
+  winetricks -q corefonts vcrun2017 || true
+fi
+read -p "Open PlayOnLinux? (y/n): " b
+if [ "$b" = "y" ]; then
+  playonlinux >/dev/null 2>&1 &
+fi

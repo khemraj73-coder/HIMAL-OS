@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Windows App Wizard
+Name[ne]=विन्डोज एप विजार्ड
+Comment=Set up Wine and run Windows apps
+Exec=xfce4-terminal -e "/usr/local/bin/himal-windows-wizard"
+Icon=wine
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true
