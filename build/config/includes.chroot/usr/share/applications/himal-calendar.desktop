@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Calendar (BS/AD)
+Name[ne]=हिमाल पात्रो
+Comment=Nepali Bikram Sambat and AD calendar
+Exec=xdg-open /usr/share/himal/calendar/index.html
+Icon=office-calendar
+Terminal=false
+Type=Application
+Categories=Office;Utility;
+StartupNotify=true
