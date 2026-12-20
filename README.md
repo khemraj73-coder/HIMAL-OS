@@ -2,12 +2,14 @@
 
 **Free OS. Windows 7 look. Modern support.**
 
-HIMAL OS is a free, open-source desktop OS project (Linux-based) with a familiar Windows 7-style interface and modern hardware/app support.
+HIMAL OS is a free, open-source desktop operating system project with a familiar Windows 7-style interface and modern hardware/app support.  
+Built to be lightweight, simple, and usable for everyone.
 
 - ✅ Completely free
 - ✅ No key / no activation / no crack
-- ✅ Windows 7-like light & familiar design
-- ✅ Modern browser, drivers, apps, Wi-Fi, USB, multimedia support
+- ✅ Windows 7-style familiar desktop
+- ✅ Modern drivers, apps, Wi-Fi, Bluetooth, sound, USB support
+- ✅ Windows app compatibility (Wine, best-effort)
 
 > Status: **v0.1 Alpha (buildable ISO scaffold + CI build workflow)**
 
@@ -61,6 +63,12 @@ Or use GitHub Actions: **Actions → Build ISO → Run workflow**.
 - [docs/BUILD.md](docs/BUILD.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
 - [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
+
+## Credits
+
+**Designed & Developed by Khemraj Bhattarai**  
+Email: khemraj73@gmail.com  
+Made in Nepal • For Everyone
 
 ## License
 

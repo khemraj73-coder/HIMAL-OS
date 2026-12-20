@@ -10,6 +10,7 @@
   <circle cx="1500" cy="220" r="70" fill="#fff3bf" opacity=".95"/>
   <path d="M0 760 L360 260 L700 560 L980 250 L1320 560 L1600 320 L1920 760 Z" fill="#8eaabb"/>
   <path d="M120 780 L520 280 L860 620 L1240 300 L1680 780 Z" fill="url(#m1)"/>
-  <text x="960" y="940" font-family="Segoe UI,Arial,sans-serif" font-size="72" font-weight="700" text-anchor="middle" fill="#fff">HIMAL OS</text>
-  <text x="960" y="985" font-family="Segoe UI,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#eef7ff">Free. Light. Modern.</text>
+  <text x="960" y="900" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="78" font-weight="700" text-anchor="middle" fill="#ffffff">HIMAL OS</text>
+  <text x="960" y="948" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="28" text-anchor="middle" fill="#eef7ff">Free. Light. Modern. For Everyone.</text>
+  <text x="960" y="1045" font-family="Segoe UI, Noto Sans, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#f3f8fb" opacity="0.95">Designed &amp; Developed by Khemraj Bhattarai  •  Made in Nepal  •  khemraj73@gmail.com</text>
 </svg>
