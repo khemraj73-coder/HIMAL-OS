@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=HIMAL Windows App Runner
+Exec=/usr/local/bin/himal-run-windows-app %f
+MimeType=application/x-ms-dos-executable;application/x-msi;
+NoDisplay=true
+Type=Application

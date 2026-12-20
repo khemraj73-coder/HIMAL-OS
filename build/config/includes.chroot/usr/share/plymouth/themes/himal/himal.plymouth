@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=HIMAL
+Description=HIMAL OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/himal
+ScriptFile=/usr/share/plymouth/themes/himal/himal.script

@@ -61,3 +61,5 @@ xserver-xorg-input-libinput
 xserver-xorg-input-synaptics
 unattended-upgrades
 rsync
+plymouth
+plymouth-themes

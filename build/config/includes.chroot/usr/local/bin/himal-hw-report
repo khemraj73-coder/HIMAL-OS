@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+OUT="$HOME/himal-hardware-report.txt"
+{
+  echo "HIMAL OS Hardware Report"
+  echo "Date: $(date)"
+  echo "----"
+  uname -a
+  echo "---- CPU ----"; lscpu | head -n 20
+  echo "---- RAM ----"; free -h
+  echo "---- GPU ----"; lspci | grep -Ei 'vga|3d' || true
+  echo "---- Network ----"; lspci | grep -Ei 'network|ethernet' || true
+  echo "---- Audio ----"; lspci | grep -Ei 'audio' || true
+  echo "---- USB ----"; lsusb || true
+} > "$OUT"
+echo "Report saved: $OUT"

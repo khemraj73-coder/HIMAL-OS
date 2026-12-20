@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Hardware Report
+Name[ne]=हिमाल हार्डवेयर रिपोर्ट
+Comment=Create hardware report for support/certification
+Exec=xfce4-terminal -e "/usr/local/bin/himal-hw-report"
+Icon=computer
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true

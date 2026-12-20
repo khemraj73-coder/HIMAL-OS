@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+FILE="$1"
+if [ -z "$FILE" ]; then
+  echo "Usage: himal-run-windows-app file.exe"; exit 1
+fi
+if command -v wine >/dev/null 2>&1; then
+  wine "$FILE"
+else
+  echo "Wine is not installed."
+  exit 1
+fi

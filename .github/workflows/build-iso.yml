@@ -27,9 +27,19 @@ jobs:
         run: |
           chmod +x scripts/build-iso.sh
           ./scripts/build-iso.sh
+      - name: QEMU smoke test (basic)
+        run: |
+          apt-get update && apt-get install -y qemu-system-x86
+          ISO=$(ls -1 out/*.iso | head -n 1)
+          timeout 300 qemu-system-x86_64 -m 2048 -smp 2 -cdrom "$ISO" -boot d -nographic -serial mon:stdio > qemu-boot.log 2>&1 || true
+          tail -n 50 qemu-boot.log || true
+          echo "Smoke test log captured (best-effort)."
+
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
           name: himal-os-iso
-          path: out/*
+          path: |
+            out/*
+            qemu-boot.log
           if-no-files-found: error
