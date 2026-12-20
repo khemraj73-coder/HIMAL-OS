@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=HIMAL Welcome
+Comment=Welcome and setup guide
+Exec=/usr/local/bin/himal-welcome
+Icon=help-about
+Terminal=false
+Type=Application
+Categories=System;
+StartupNotify=true

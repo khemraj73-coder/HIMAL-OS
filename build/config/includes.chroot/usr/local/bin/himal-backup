@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Simple backup helper (user files)
+set -e
+DEST="${1:-$HOME/HIMAL-Backup}"
+mkdir -p "$DEST"
+STAMP=$(date +%Y%m%d-%H%M%S)
+OUT="$DEST/himal-backup-$STAMP.tar.gz"
+tar -czf "$OUT" \
+  "$HOME/Documents" "$HOME/Desktop" "$HOME/Pictures" "$HOME/Music" "$HOME/Videos" 2>/dev/null || true
+echo "Backup created: $OUT"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=HIMAL Backup
+Comment=Backup your files
+Exec=xfce4-terminal -e "/usr/local/bin/himal-backup"
+Icon=drive-harddisk
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true

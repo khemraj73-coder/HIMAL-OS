@@ -1,0 +1,6 @@
+﻿[Desktop Entry]
+Type=Application
+Name=HIMAL Welcome
+Exec=/usr/local/bin/himal-welcome
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=XFCE;

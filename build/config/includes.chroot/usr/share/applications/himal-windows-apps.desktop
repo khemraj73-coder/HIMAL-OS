@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Windows Apps (Wine)
+Comment=Run Windows applications (best-effort)
+Exec=playonlinux
+Icon=wine
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true

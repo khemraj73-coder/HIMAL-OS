@@ -24,7 +24,11 @@ gnome-software-plugin-flatpak
 onboard
 qbittorrent
 transmission-gtk
+gdebi
+synaptic
+menulibre
 # Windows app compatibility (best-effort)
 wine
 wine64
 winetricks
+playonlinux

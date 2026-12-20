@@ -49,9 +49,15 @@ tzdata
 linux-image-amd64
 task-english
 ufw
+gufw
 zram-tools
 earlyoom
+preload
+tlp
+timeshift
 spice-vdagent
 qemu-guest-agent
 xserver-xorg-input-libinput
 xserver-xorg-input-synaptics
+unattended-upgrades
+rsync
