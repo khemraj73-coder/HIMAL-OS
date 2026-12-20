@@ -40,9 +40,11 @@ fonts-dejavu
 fonts-liberation
 fonts-lohit-deva
 fonts-samyak-deva
+fonts-deva
 ibus
 ibus-m17n
 m17n-db
+aspell-ne
 locales
 tzdata
 linux-image-amd64
