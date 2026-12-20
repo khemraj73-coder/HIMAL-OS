@@ -10,9 +10,6 @@ firmware-intel-sound
 firmware-sof-signed
 firmware-brcm80211
 firmware-mediatek
-firmware-b43-installer
 firmware-zd1211
 intel-microcode
 amd64-microcode
-broadcom-sta-dkms
-linux-headers-amd64

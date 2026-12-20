@@ -29,6 +29,7 @@ policykit-1
 ca-certificates
 curl
 wget
+git
 nano
 vim-tiny
 htop
@@ -37,6 +38,11 @@ fonts-noto-core
 fonts-noto-color-emoji
 fonts-dejavu
 fonts-liberation
+fonts-lohit-deva
+fonts-samyak-deva
+ibus
+ibus-m17n
+m17n-db
 locales
 tzdata
 linux-image-amd64

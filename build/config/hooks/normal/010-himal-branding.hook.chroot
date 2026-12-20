@@ -16,6 +16,16 @@ echo "HIMAL OS 0.1 Alpha" > /etc/issue
 echo "Designed & Developed by Khemraj Bhattarai | Made in Nepal | For Everyone" >> /etc/issue
 echo "himalos" > /etc/hostname
 
+# Locales (multilingual, including Nepali)
+if [ -f /etc/locale.gen ]; then
+  sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen || true
+  sed -i 's/^# *ne_NP.UTF-8/ne_NP.UTF-8/' /etc/locale.gen || true
+  grep -q '^ne_NP.UTF-8' /etc/locale.gen || echo 'ne_NP.UTF-8 UTF-8' >> /etc/locale.gen
+  grep -q '^en_US.UTF-8' /etc/locale.gen || echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+  locale-gen || true
+  update-locale LANG=en_US.UTF-8 || true
+fi
+
 mkdir -p /usr/share/himal
 cat > /usr/share/himal/branding.txt << 'EOF'
 HIMAL OS
