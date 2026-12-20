@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b87d1"/><stop offset="100%" stop-color="#7ec8ef"/></linearGradient>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7d93a5"/><stop offset="100%" stop-color="#50687a"/></linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dce8f0"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- stylized Nepal flag as side mark -->
+  <path d="M88 120 L88 350 L250 350 L150 260 L235 170 Z" fill="#DC143C" stroke="#003893" stroke-width="10"/>
+  <circle cx="140" cy="305" r="16" fill="#fff"/>
+  <path d="M140 210 l5 12 13 0 -10 8 4 13 -12-8 -12 8 4-13 -10-8 13 0z" fill="#fff"/>
+  <!-- Real Himal range -->
+  <path d="M60 395 L150 220 L220 300 L300 140 L390 260 L470 395 Z" fill="url(#dark)"/>
+  <path d="M95 395 L175 245 L235 330 L320 175 L430 395 Z" fill="url(#snow)"/>
+  <path d="M150 220 L175 245 L196 285 L172 268 L152 305 Z" fill="#fff"/>
+  <path d="M300 140 L332 198 L300 178 L270 225 Z" fill="#fff"/>
+  <path d="M390 260 L412 300 L390 286 L365 320 Z" fill="#fff" opacity=".9"/>
+  <!-- foreground hills -->
+  <path d="M0 395 C90 360,160 360,256 392 C350 425,420 420,512 395 L512 512 L0 512 Z" fill="#2f6b45" opacity=".35"/>
+  <text x="256" y="462" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" text-anchor="middle" fill="#ffffff">HIMAL OS</text>
+</svg>

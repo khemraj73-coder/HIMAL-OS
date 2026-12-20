@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e6fbc"/><stop offset="100%" stop-color="#8fd0f2"/></linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#d3e1eb"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Upright Nepal flag (straight pole) -->
+  <rect x="118" y="90" width="8" height="290" fill="#8a6a4a"/>
+  <path d="M126 98 L126 320 L320 320 L190 225 L300 130 L126 98 Z" fill="#DC143C" stroke="#003893" stroke-width="10" stroke-linejoin="miter"/>
+  <!-- Upper pennant moon -->
+  <path d="M175 165c0-15 10-27 24-31-4-2-8-2-12-2-18 0-33 15-33 33s15 33 33 33c4 0 8-1 12-2-14-4-24-16-24-31z" fill="#fff"/>
+  <path d="M197 165 l4 8 9 0 -7 6 3 9 -9-6 -9 6 3-9 -7-6 9 0z" fill="#fff"/>
+  <!-- Lower pennant sun -->
+  <g transform="translate(178,262)">
+    <circle r="20" fill="#fff"/>
+    <g fill="#fff">
+      <polygon points="0,-34 5,-24 -5,-24"/>
+      <polygon points="0,34 5,24 -5,24"/>
+      <polygon points="34,0 24,5 24,-5"/>
+      <polygon points="-34,0 -24,5 -24,-5"/>
+      <polygon points="24,-24 17,-15 14,-24"/>
+      <polygon points="-24,-24 -17,-15 -14,-24"/>
+      <polygon points="24,24 17,15 14,24"/>
+      <polygon points="-24,24 -17,15 -14,24"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(22.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(67.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(112.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(157.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(202.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(247.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(292.5)"/>
+      <polygon points="0,-34 4,-24 -4,-24" transform="rotate(337.5)"/>
+    </g>
+  </g>
+  <!-- Himal range in front -->
+  <path d="M55 405 L170 210 L255 305 L340 170 L455 405 Z" fill="#8ea8ba"/>
+  <path d="M95 405 L200 235 L275 330 L370 210 L430 405 Z" fill="url(#snow)"/>
+  <path d="M170 210 L200 235 L222 272 L196 255 L176 290 Z" fill="#fff"/>
+  <path d="M340 170 L370 210 L392 252 L362 232 L340 268 Z" fill="#fff"/>
+  <text x="256" y="462" font-family="Segoe UI,Arial,sans-serif" font-size="56" font-weight="700" text-anchor="middle" fill="#fff">HIMAL OS</text>
+</svg>

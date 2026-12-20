@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eef7ff"/><stop offset="100%" stop-color="#cfe3f3"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="100" fill="url(#bg)"/>
+
+  <!-- Single mountain in Nepal flag colors, upright, moon left / sun right -->
+  <!-- blue border mountain -->
+  <path d="M70 400 L256 90 L442 400 Z" fill="#003893"/>
+  <!-- crimson inner -->
+  <path d="M95 388 L256 118 L417 388 Z" fill="#DC143C"/>
+
+  <!-- snow cap -->
+  <path d="M206 200 L256 118 L306 200 L286 190 L268 160 L256 178 L244 160 L226 190 Z" fill="#ffffff"/>
+  <path d="M226 190 L256 150 L286 190 L256 225 Z" fill="#f5f9fc"/>
+
+  <!-- moon on left slope -->
+  <path d="M176 292c0-18 12-33 29-37-5-2-10-3-15-3-22 0-40 18-40 40s18 40 40 40c5 0 10-1 15-3-17-4-29-19-29-37z" fill="#fff"/>
+  <path d="M203 298 l4 10 11 0 -9 7 3 11 -9-7 -9 7 3-11 -9-7 11 0z" fill="#fff"/>
+
+  <!-- sun on right slope -->
+  <g transform="translate(336,305)">
+    <circle r="26" fill="#fff"/>
+    <g fill="#fff">
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(0)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(30)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(60)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(90)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(120)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(150)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(180)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(210)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(240)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(270)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(300)"/>
+      <polygon points="0,-40 5,-29 -5,-29" transform="rotate(330)"/>
+    </g>
+  </g>
+
+  <!-- subtle mountain ridges -->
+  <path d="M150 345 L210 260 L256 315 L302 260 L362 345" fill="none" stroke="#fff" stroke-width="3" opacity="0.25"/>
+
+  <text x="256" y="458" font-family="Segoe UI,Arial,sans-serif" font-size="58" font-weight="700" text-anchor="middle" fill="#003893">HIMAL OS</text>
+  <text x="256" y="488" font-family="Segoe UI,Arial,sans-serif" font-size="18" text-anchor="middle" fill="#5a6f82">Made in Nepal</text>
+</svg>

@@ -10,9 +10,9 @@ strings:
   bootloaderEntryName: "HIMAL OS"
   productUrl:          "https://github.com/khemraj73-coder/HIMAL-OS"
 images:
-  productLogo:         "logo.svg"
-  productIcon:         "logo.svg"
-  productWelcome:      "logo.svg"
+  productLogo:         "logo.png"
+  productIcon:         "logo.png"
+  productWelcome:      "logo.png"
 slideshow:               "show.qml"
 style:
   SidebarBackground:    "#2F80C9"

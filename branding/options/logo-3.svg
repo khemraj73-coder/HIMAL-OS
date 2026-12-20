@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eaf6ff"/><stop offset="100%" stop-color="#b9d9ee"/></linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cedce7"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <circle cx="256" cy="240" r="170" fill="#003893" opacity="0.08"/>
+  <!-- Nepal flag badge on left -->
+  <path d="M118 120 L118 340 L300 340 L190 255 L285 170 Z" fill="#DC143C" stroke="#003893" stroke-width="10"/>
+  <circle cx="170" cy="292" r="18" fill="#fff"/>
+  <path d="M170 205 L176 220 L192 220 L179 229 L184 244 L170 235 L156 244 L161 229 L148 220 L164 220 Z" fill="#fff"/>
+  <!-- Realistic-ish range -->
+  <path d="M70 365 L165 185 L235 270 L300 150 L395 275 L455 365 Z" fill="#7f97aa"/>
+  <path d="M100 365 L185 215 L250 300 L320 190 L420 365 Z" fill="url(#snow)"/>
+  <path d="M165 185 L185 215 L205 250 L182 236 L160 270 Z" fill="#fff"/>
+  <path d="M300 150 L330 205 L300 188 L272 235 Z" fill="#fff"/>
+  <path d="M250 300 L280 255 L320 300 Z" fill="#eef5fa" opacity=".8"/>
+  <!-- Base ribbon -->
+  <rect x="96" y="390" width="320" height="58" rx="18" fill="#003893"/>
+  <text x="256" y="430" font-family="Segoe UI,Arial,sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="#fff">HIMAL OS</text>
+</svg>
