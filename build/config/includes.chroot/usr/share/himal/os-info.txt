@@ -1,0 +1,3 @@
+HIMAL OS 0.1 Alpha
+Free OS. Windows 7 look. Modern support.
+https://github.com/khemraj73-coder/HIMAL-OS

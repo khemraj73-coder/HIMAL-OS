@@ -1,0 +1,26 @@
+firefox-esr
+mousepad
+ristretto
+parole
+vlc
+gparted
+gnome-disk-utility
+simple-scan
+system-config-printer
+atril
+galculator
+xfce4-taskmanager
+file-roller
+unzip
+zip
+p7zip-full
+ntfs-3g
+exfatprogs
+flatpak
+gnome-software
+gnome-software-plugin-flatpak
+onboard
+# Windows app compatibility (best-effort)
+wine
+wine64
+winetricks

@@ -1,71 +1,65 @@
-# HIMAL OS (Windows 7 Personal-Use Customization Project)
+# HIMAL OS
 
-**Goal:** Windows 7 जस्तै हल्का (light/fast) + practical modern support थपिएको personal-use customized Windows 7 setup.
+**Free OS. Windows 7 look. Modern support.**
 
-> यो project ले **तपाईंको आफ्नै legally licensed Windows 7 SP1 ISO** लाई customize गर्नका लागि scripts/config दिन्छ।  
-> **यहाँ कुनै Windows ISO, product key, activation/crack, वा pirated सामग्री छैन।**
+HIMAL OS is a free, open-source desktop OS project (Linux-based) with a familiar Windows 7-style interface and modern hardware/app support.
 
-## के गर्छ
+- ✅ Completely free
+- ✅ No key / no activation / no crack
+- ✅ Windows 7-like light & familiar design
+- ✅ Modern browser, drivers, apps, Wi-Fi, USB, multimedia support
 
-- अनावश्यक components हटाएर हल्का बनाउने (debloat)
-- Performance/service tweaks (low RAM/old PC friendly)
-- Updates/drivers/runtime integration को workflow (DISM)
-- Post-install setup script (browser/runtime/basic apps setup helpers)
-- Unattended install template (`autounattend.xml`)
+> Status: **v0.1 Alpha (buildable ISO scaffold + CI build workflow)**
 
-## "Windows 11 जस्तै सबै support" को practical मतलब
+## Why
 
-Windows 7 EOL भएकाले Win11 को सबै native feature (नयाँ kernel, WDDM/DirectX modern stack, TPM/Secure Boot ecosystem, official vendor support) सम्भव छैन। तर personal-use build मा यस्ता चीजहरू थप्न सकिन्छ:
+Windows 7 feel is simple and fast. HIMAL OS keeps that feel, but uses a modern Linux base so you get current hardware support and apps without licensing/activation.
 
-- NVMe / USB 3.x / common storage-network drivers integration
-- Latest available Windows 7-compatible security updates/rollups (तपाईंले उपलब्ध गराएको package बाट)
-- .NET / VC++ runtimes / DirectX runtime
-- Modern browser विकल्प (Win7-compatible/build-specific) र daily-use apps post-install
-- Legacy compatibility (पुराना software/game धेरै Win11 भन्दा सजिलो)
+## What you get
 
-सीमाहरू: [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
+| Goal | HIMAL OS |
+|---|---|
+| Cost | Free / open-source |
+| Activation | Not required |
+| Look | Windows 7-style taskbar, start menu, window buttons |
+| Performance | Lightweight (Xfce-based MVP) |
+| Apps | Firefox, VLC, file manager, office/PDF tools, Flatpak/AppImage |
+| Hardware | Modern Linux drivers (Wi-Fi, USB, NVMe, Intel/AMD graphics) |
+| Install | Calamares graphical installer |
 
-## Requirements
+## Tech (v0.1)
 
-- Windows 10/11 host PC (Admin PowerShell)
-- Windows ADK / DISM available (Windows built-in DISM works)
-- तपाईंको आफ्नै legal **Windows 7 SP1 x64 ISO**
-- USB 3 / NVMe drivers (hardware अनुसार)
-- Optional: update packages (.msu/.cab)
+- Base: Debian 12 (bookworm)
+- Desktop: Xfce 4.18 (Win7-style layout/theme)
+- Build: `live-build`
+- Installer: Calamares
+- Formats: `.deb` + Flatpak + AppImage
 
-## Project Structure
+## Build ISO
 
-```text
-HIMAL-OS/
-├── config/        # remove lists, tweaks, unattend template
-├── docs/          # build guide, limitations
-├── post-install/  # post-install setup script
-├── scripts/       # DISM-based build scripts
-└── assets/        # branding/notes
+```bash
+git clone https://github.com/khemraj73-coder/HIMAL-OS.git
+cd HIMAL-OS
+sudo ./scripts/bootstrap.sh
+sudo ./scripts/build-iso.sh
 ```
 
-## Quick Start (Personal Use)
+Or use GitHub Actions: **Actions → Build ISO → Run workflow**.
 
-1. आफ्नो Windows 7 SP1 x64 ISO extract/copy गर्नुहोस् `work\source`.
-2. PowerShell (Admin) मा चलाउनुहोस्:
+## Test
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force
-cd .\scripts
-.\Build-HimalOS.ps1 -SourceIso "D:\Win7SP1.iso" -WorkDir "D:\HIMAL-Work" -Edition "Windows 7 Ultimate"
+```bash
+./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
 ```
 
-3. Output ISO: `D:\HIMAL-Work\output\HIMAL-OS-Win7-x64.iso`
+## Docs
 
-Details: [docs/BUILD.md](docs/BUILD.md)
+- [docs/VISION.md](docs/VISION.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/BUILD.md](docs/BUILD.md)
+- [docs/ROADMAP.md](docs/ROADMAP.md)
+- [docs/LIMITATIONS.md](docs/LIMITATIONS.md)
 
-## Legal / Safety
+## License
 
-- Personal-use/customization purpose only.
-- Use only a Windows license/ISO you are legally entitled to use.
-- No activation bypass, no cracks, no pirated downloads.
-- Windows 7 is end-of-life; use offline/isolated or with your own risk assessment.
-
-## Name
-
-**HIMAL OS** = तपाईंको personal lightweight Windows 7 build profile.
+MIT (repo). Linux/components include their own open-source licenses.

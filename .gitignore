@@ -1,15 +1,20 @@
-# Work/output (never commit ISOs/WIMs)
-work/
-output/
+/out/
+/dist/
+/tmp/
 *.iso
-*.wim
-*.esd
-*.msu
-*.cab
+*.img
+*.qcow2
 *.log
-
-# OS/editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+build/*
+!build/config/
+!build/README.md
+build/config/.build/
+build/config/cache/
+build/config/chroot/
+build/config/binary/
+build/config/source/
+build/auto/

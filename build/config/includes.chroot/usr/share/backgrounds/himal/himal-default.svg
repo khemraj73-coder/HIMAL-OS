@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f6fb2"/><stop offset="55%" stop-color="#8fd0f2"/>
+      <stop offset="56%" stop-color="#7ecb86"/><stop offset="100%" stop-color="#3f8e4e"/>
+    </linearGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7fbfd"/><stop offset="100%" stop-color="#6d8c9c"/></linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1500" cy="220" r="70" fill="#fff3bf" opacity=".95"/>
+  <path d="M0 760 L360 260 L700 560 L980 250 L1320 560 L1600 320 L1920 760 Z" fill="#8eaabb"/>
+  <path d="M120 780 L520 280 L860 620 L1240 300 L1680 780 Z" fill="url(#m1)"/>
+  <text x="960" y="940" font-family="Segoe UI,Arial,sans-serif" font-size="72" font-weight="700" text-anchor="middle" fill="#fff">HIMAL OS</text>
+  <text x="960" y="985" font-family="Segoe UI,Arial,sans-serif" font-size="28" text-anchor="middle" fill="#eef7ff">Free. Light. Modern.</text>
+</svg>

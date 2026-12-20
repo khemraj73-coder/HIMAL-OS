@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2F80C9"/><stop offset="100%" stop-color="#9FD7F5"/></linearGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5F8FA"/><stop offset="100%" stop-color="#6B8A9A"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#sky)"/>
+  <circle cx="392" cy="132" r="34" fill="#FFF4C2" opacity=".95"/>
+  <path d="M40 390 L170 150 L250 255 L320 170 L472 390 Z" fill="#a9bfcc"/>
+  <path d="M78 390 L210 170 L300 285 L392 390 Z" fill="url(#m1)"/>
+  <path d="M170 150 L210 170 L236 210 L210 196 L190 224 Z" fill="#fff" opacity=".9"/>
+  <rect x="40" y="372" width="432" height="40" rx="8" fill="#2F6B3F" opacity=".25"/>
+  <text x="256" y="452" font-family="Segoe UI,Arial,sans-serif" font-size="64" font-weight="700" text-anchor="middle" fill="#fff">HIMAL</text>
+</svg>

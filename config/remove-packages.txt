@@ -1,9 +1,0 @@
-# HIMAL OS - optional Windows packages/features to REVIEW (do not auto-remove blindly)
-# Win7 package names vary by edition. Use DISM /Get-Packages to confirm before removal.
-#
-# Examples to review (only if you know you don't need them):
-# - Windows Media Center (feature)
-# - Games (feature)
-# - XPS features
-#
-# Recommended approach: keep base stable, debloat services/startup instead of removing core packages.
