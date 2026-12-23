@@ -11,7 +11,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/server.test.mjs",
-    "check": "node --check server.mjs && node --check lib/security.mjs && node --check lib/store.mjs && node --check lib/sysinfo.mjs"
+    "check": "node --check server.mjs && node --check lib/security.mjs && node --check lib/store.mjs && node --check lib/sysinfo.mjs && node --check public/js/api.js && node --check public/js/apps.js && node --check public/js/icons.js && node --check public/js/main.js && node --check public/js/wm.js && node --check test/server.test.mjs"
   },
   "author": "Khemraj Bhattarai",
   "license": "MIT"
