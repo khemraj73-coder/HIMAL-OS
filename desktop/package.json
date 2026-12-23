@@ -1,0 +1,18 @@
+{
+  "name": "himal-os-desktop",
+  "version": "0.3.0",
+  "description": "HIMAL OS Desktop Environment — Windows 7 Classic × Fluent Design × Glass Hybrid",
+  "private": true,
+  "type": "module",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/server.test.mjs",
+    "check": "node --check server.mjs && node --check lib/security.mjs && node --check lib/store.mjs && node --check lib/sysinfo.mjs"
+  },
+  "author": "Khemraj Bhattarai",
+  "license": "MIT"
+}

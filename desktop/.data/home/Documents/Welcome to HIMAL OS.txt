@@ -1,0 +1,9 @@
+HIMAL OS v0.3.0
+================
+Free OS. Windows 7 look. Modern support.
+
+This is your sandboxed HIMAL OS Documents folder.
+You can create, edit, rename, copy, search, and organize files safely.
+
+Designed & Developed by Khemraj Bhattarai
+Made in Nepal • For Everyone

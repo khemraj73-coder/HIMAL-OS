@@ -1,0 +1,116 @@
+{
+  "version": "0.3.0",
+  "personalization": {
+    "theme": "dark",
+    "accentColor": "#3b82f6",
+    "glassEffects": true,
+    "animations": true,
+    "fontSize": "medium",
+    "wallpaper": "01_sagarmatha_everest_sunrise.jpg"
+  },
+  "desktop": {
+    "iconSize": "medium",
+    "iconSpacing": "normal",
+    "showIcons": true,
+    "sortBy": "name"
+  },
+  "taskbar": {
+    "position": "bottom",
+    "autoHide": false,
+    "showClockSeconds": false,
+    "pinnedApps": [
+      "files",
+      "settings",
+      "terminal",
+      "notes",
+      "calculator",
+      "sysmon"
+    ]
+  },
+  "startMenu": {
+    "showRecent": true,
+    "showSuggestions": true,
+    "powerActionNotice": true,
+    "pinnedApps": [
+      "files",
+      "settings",
+      "editor",
+      "terminal",
+      "notes",
+      "images",
+      "calendar",
+      "clock"
+    ]
+  },
+  "sound": {
+    "masterVolume": 75,
+    "muted": false,
+    "uiSounds": false
+  },
+  "notifications": {
+    "enabled": true,
+    "doNotDisturb": false,
+    "showPreviews": true
+  },
+  "display": {
+    "scale": 100,
+    "nightLight": false
+  },
+  "privacy": {
+    "telemetry": false,
+    "saveRecentFiles": true,
+    "saveTerminalHistory": true
+  },
+  "security": {
+    "confirmDelete": true,
+    "sandboxFiles": true,
+    "autoLockMinutes": 0
+  },
+  "profile": {
+    "displayName": "HIMAL User",
+    "username": "himal",
+    "role": "Desktop User"
+  },
+  "language": {
+    "locale": "en-US",
+    "region": "US",
+    "dateFormat": "YYYY-MM-DD",
+    "use24Hour": false
+  },
+  "accessibility": {
+    "highContrast": false,
+    "reduceMotion": false,
+    "largerTargets": false
+  },
+  "updates": {
+    "channel": "stable",
+    "autoCheck": true,
+    "lastChecked": null
+  },
+  "developer": {
+    "debugMode": false,
+    "showFps": false,
+    "logLevel": "info"
+  },
+  "startupApps": [
+    {
+      "id": "welcome",
+      "name": "HIMAL Welcome",
+      "enabled": false
+    },
+    {
+      "id": "notes",
+      "name": "Quick Notes",
+      "enabled": false
+    }
+  ],
+  "recentApps": [],
+  "notes": [
+    {
+      "id": "welcome-note",
+      "title": "Welcome to HIMAL OS",
+      "content": "HIMAL OS v0.3.0 — Windows 7 Classic × Fluent Design × Glass Hybrid.\n\nTips:\n• Double-click desktop icons to open apps\n• Press Ctrl+K or click Start to search\n• All settings and notes persist automatically.",
+      "updatedAt": "2026-12-23T15:42:17.406Z"
+    }
+  ]
+}

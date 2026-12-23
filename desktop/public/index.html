@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-glass="on" data-animations="on" data-font-size="medium" data-icon-size="medium" data-taskbar-pos="bottom">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HIMAL OS Desktop</title>
+  <link rel="icon" type="image/svg+xml" href="/branding/logo.svg" />
+  <link rel="stylesheet" href="/styles/tokens.css" />
+  <link rel="stylesheet" href="/styles/desktop.css" />
+  <link rel="stylesheet" href="/styles/apps.css" />
+</head>
+<body>
+  <div id="desktop">
+    <div id="desktop-icons" aria-label="Desktop icons"></div>
+    <div id="windows-layer" aria-label="Application windows"></div>
+  </div>
+
+  <!-- Start Menu -->
+  <div id="start-menu" role="dialog" aria-label="Start menu">
+    <div class="start-search-wrap">
+      <input id="start-search" type="search" placeholder="Search apps and files... (Ctrl+K)" autocomplete="off" />
+    </div>
+    <div class="start-panes">
+      <div class="start-left" id="start-left"></div>
+      <div class="start-right" id="start-right"></div>
+    </div>
+    <div class="start-footer">
+      <span>HIMAL OS v0.3.0</span>
+      <button class="btn" id="start-power-btn" title="Power options">Power</button>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <footer id="taskbar" role="toolbar" aria-label="Taskbar">
+    <div class="taskbar-left">
+      <button id="start-btn" aria-haspopup="true" aria-expanded="false">
+        <img src="/branding/logo.svg" alt="" />
+        <span>Start</span>
+      </button>
+      <div class="taskbar-apps" id="taskbar-apps"></div>
+    </div>
+    <div class="taskbar-right">
+      <button class="tray-btn" id="tray-notif-btn" title="Notifications" aria-label="Notifications">🔔</button>
+      <button class="tray-btn" id="tray-clock" title="Date and Time" aria-label="Date and Time">
+        <span id="clock-time">--:--</span>
+        <span id="clock-date" style="font-size:10.5px;color:var(--text-secondary)">----</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Tray Popovers -->
+  <div class="tray-popover" id="clock-popover">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong id="popover-month">Calendar</strong>
+      <span class="badge" id="popover-full-time">--:--:--</span>
+    </div>
+    <div class="cal-grid" id="popover-cal-grid"></div>
+  </div>
+
+  <div class="tray-popover" id="notif-popover">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Notifications</strong>
+      <button class="btn" id="notif-clear-btn">Clear</button>
+    </div>
+    <div id="notif-list" style="font-size:12.5px;color:var(--text-secondary)">No new notifications.</div>
+  </div>
+
+  <!-- Desktop Context Menu -->
+  <div id="context-menu" role="menu"></div>
+
+  <!-- Toasts & Night Light Overlay -->
+  <div id="toast-container" aria-live="polite"></div>
+  <div id="desktop-night-overlay"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
