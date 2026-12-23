@@ -238,6 +238,16 @@ document.getElementById('tray-notif-btn').addEventListener('click', (e) => {
   closeMenus();
   if (open) notifPopover.classList.add('open');
 });
+document.getElementById('tray-theme-btn').addEventListener('click', () => {
+  if (!state.settings) return;
+  const next = state.settings.personalization?.theme === 'dark' ? 'light' : 'dark';
+  ctx.saveSettings({ personalization: { theme: next } });
+});
+document.getElementById('tray-show-desktop').addEventListener('click', () => {
+  const list = wm.getList();
+  const anyVisible = list.some((w) => !w.minimized);
+  list.forEach((w) => (anyVisible ? wm.minimize(w.id) : wm.focus(w.id)));
+});
 document.getElementById('notif-clear-btn').addEventListener('click', () => { state.notifications = []; renderNotifs(); });
 
 desktopEl.addEventListener('click', () => {
@@ -280,6 +290,14 @@ document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault();
     startBtn.click();
+  } else if (e.altKey && e.key === 'Tab') {
+    e.preventDefault();
+    const list = wm.getList();
+    if (list.length > 0) {
+      const focused = wm.getFocusedId();
+      const idx = list.findIndex((w) => w.id === focused);
+      wm.focus(list[(idx + 1) % list.length].id);
+    }
   } else if (e.key === 'Escape') {
     closeMenus();
   }

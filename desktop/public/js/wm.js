@@ -154,7 +154,31 @@ export class WindowManager {
       win.el.style.left = `${nx}px`;
       win.el.style.top = `${ny}px`;
     });
-    handle.addEventListener('pointerup', () => { dragging = false; });
+    handle.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      // Windows 7 Aero Snap zones
+      const margin = 12;
+      if (e.clientY <= margin) {
+        if (!win.maximized) this.toggleMaximize(win.id);
+      } else if (e.clientX <= margin) {
+        win.maximized = false;
+        win.el.classList.remove('maximized');
+        win.el.style.left = '0px';
+        win.el.style.top = '0px';
+        win.el.style.width = `${Math.floor(window.innerWidth / 2)}px`;
+        win.el.style.height = `calc(100vh - var(--taskbar-height))`;
+        this.onUpdate();
+      } else if (e.clientX >= window.innerWidth - margin) {
+        win.maximized = false;
+        win.el.classList.remove('maximized');
+        win.el.style.left = `${Math.floor(window.innerWidth / 2)}px`;
+        win.el.style.top = '0px';
+        win.el.style.width = `${Math.ceil(window.innerWidth / 2)}px`;
+        win.el.style.height = `calc(100vh - var(--taskbar-height))`;
+        this.onUpdate();
+      }
+    });
   }
 
   _attachResize(win, handle) {
