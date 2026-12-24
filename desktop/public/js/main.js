@@ -59,8 +59,20 @@ const ctx = {
     return updated;
   },
   openApp,
-  toast
+  toast,
+  getOpenWindows: () => wm.getList(),
+  focusWindow: (id) => wm.focus(id),
+  closeWindow: (id) => wm.close(id)
 };
+
+function applyLanguage(locale) {
+  const isNe = locale === 'ne-NP';
+  const langBtn = document.getElementById('tray-lang-btn');
+  if (langBtn) langBtn.textContent = isNe ? 'ने' : 'EN';
+  const startLabel = startBtn.querySelector('span');
+  if (startLabel) startLabel.textContent = isNe ? 'सुरु' : 'Start';
+  startSearch.placeholder = isNe ? 'एप्स खोज्नुहोस्... (Ctrl+K)' : 'Search apps and files... (Ctrl+K)';
+}
 
 function applySettings(s) {
   state.settings = s;
@@ -72,6 +84,7 @@ function applySettings(s) {
   root.setAttribute('data-icon-size', s.desktop?.iconSize || 'medium');
   root.setAttribute('data-taskbar-pos', s.taskbar?.position || 'bottom');
   root.setAttribute('data-night-light', s.display?.nightLight ? 'on' : 'off');
+  applyLanguage(s.language?.locale || 'en-US');
   if (s.personalization?.wallpaper) {
     desktopEl.style.backgroundImage = `url('/wallpapers/${encodeURIComponent(s.personalization.wallpaper)}')`;
   }
@@ -237,6 +250,11 @@ document.getElementById('tray-notif-btn').addEventListener('click', (e) => {
   const open = !notifPopover.classList.contains('open');
   closeMenus();
   if (open) notifPopover.classList.add('open');
+});
+document.getElementById('tray-lang-btn').addEventListener('click', () => {
+  if (!state.settings) return;
+  const next = state.settings.language?.locale === 'ne-NP' ? 'en-US' : 'ne-NP';
+  ctx.saveSettings({ language: { locale: next } });
 });
 document.getElementById('tray-theme-btn').addEventListener('click', () => {
   if (!state.settings) return;

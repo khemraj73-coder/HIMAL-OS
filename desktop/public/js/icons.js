@@ -11,6 +11,8 @@ export const ICONS = {
   notes: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 3h14a1 1 0 0 1 1 1v11l-5 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#fde047"/><path d="M15 21v-5a1 1 0 0 1 1-1h4" fill="#facc15"/><path d="M7 8h10M7 12h8" stroke="#713f12" stroke-width="1.8" stroke-linecap="round"/></svg>`,
   launcher: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="8" height="8" rx="2" fill="#3b82f6"/><rect x="13" y="3" width="8" height="8" rx="2" fill="#60a5fa"/><rect x="3" y="13" width="8" height="8" rx="2" fill="#93c5fd"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#2563eb"/></svg>`,
   about: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#2563eb"/><path d="M12 10.5v5.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.5" r="1.2" fill="#fff"/></svg>`,
+  taskmgr: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/><path d="M6 15l3-4 3 2 3-5 3 4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  store: `<svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14l1 13H4L5 7z" fill="#2563eb"/><path d="M9 7V6a3 3 0 0 1 6 0v1" stroke="#bfdbfe" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="13" r="2.2" fill="#fff"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" fill="none"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" fill="#f59e0b"/></svg>`,
   file: `<svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#cbd5e1"/></svg>`
 };

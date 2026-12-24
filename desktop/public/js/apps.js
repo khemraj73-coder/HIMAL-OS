@@ -14,6 +14,8 @@ export const APP_CATALOG = [
   { id: 'terminal', title: 'Terminal', icon: 'terminal', width: 680, height: 420, category: 'System' },
   { id: 'notes', title: 'Notes', icon: 'notes', width: 660, height: 460, category: 'Productivity' },
   { id: 'launcher', title: 'App Launcher', icon: 'launcher', width: 600, height: 440, category: 'System' },
+  { id: 'taskmgr', title: 'Task Manager', icon: 'taskmgr', width: 560, height: 420, category: 'System' },
+  { id: 'store', title: 'HIMAL App Store', icon: 'store', width: 700, height: 480, category: 'Apps' },
   { id: 'about', title: 'About HIMAL OS', icon: 'about', width: 480, height: 390, category: 'System' }
 ];
 
@@ -64,6 +66,8 @@ export function renderApp(appId, bodyEl, win, ctx, payload = {}) {
     case 'terminal': return renderTerminal(bodyEl);
     case 'notes': return renderNotes(bodyEl, ctx);
     case 'launcher': return renderLauncher(bodyEl, ctx);
+    case 'taskmgr': return renderTaskManager(bodyEl, ctx);
+    case 'store': return renderAppStore(bodyEl, ctx);
     case 'about': return renderAbout(bodyEl);
     default:
       bodyEl.innerHTML = `<div class="app-pad">Unknown app: ${escapeHtml(appId)}</div>`;
@@ -532,16 +536,18 @@ function renderCalendar(bodyEl) {
   const now = new Date();
   let year = now.getFullYear(), month = now.getMonth();
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const approxBsYear = now.getMonth() > 3 || (now.getMonth() === 3 && now.getDate() >= 14) ? now.getFullYear() + 57 : now.getFullYear() + 56;
   function draw() {
     const first = new Date(year, month, 1).getDay();
     const days = new Date(year, month + 1, 0).getDate();
     bodyEl.innerHTML = `
       <div class="app-pad">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <button class="btn" id="cal-prev">‹</button>
           <strong>${months[month]} ${year}</strong>
           <button class="btn" id="cal-next">›</button>
         </div>
+        <div style="text-align:center;margin-bottom:10px"><span class="badge">Approx. Bikram Sambat: ${approxBsYear} BS</span></div>
         <div class="cal-grid">
           ${['Su','Mo','Tu','We','Th','Fr','Sa'].map((d) => `<div class="cal-day-hdr">${d}</div>`).join('')}
           ${Array.from({ length: first }, () => `<div class="cal-cell muted"></div>`).join('')}
@@ -721,6 +727,78 @@ function renderLauncher(bodyEl, ctx) {
     </div>
   `;
   bodyEl.querySelectorAll('[data-app]').forEach((btn) => btn.addEventListener('click', () => ctx.openApp(btn.dataset.app)));
+}
+
+/* 13. Task Manager */
+function renderTaskManager(bodyEl, ctx) {
+  function draw() {
+    const list = ctx.getOpenWindows ? ctx.getOpenWindows() : [];
+    bodyEl.innerHTML = `
+      <div class="fm-layout">
+        <div class="app-toolbar">
+          <strong>Open Windows (${list.length})</strong>
+          <button class="btn" id="tm-refresh" style="margin-left:auto">↻ Refresh</button>
+        </div>
+        <div class="fm-list">
+          ${list.length ? list.map((w) => `
+            <div class="fm-row" style="grid-template-columns:1fr auto auto">
+              <span class="fm-name">${ICONS[w.icon] || ICONS.about}<span>${escapeHtml(w.title)}${w.minimized ? ' (Minimized)' : ''}</span></span>
+              <button class="btn" data-focus="${escapeHtml(w.id)}">Focus</button>
+              <button class="btn btn-danger" data-close="${escapeHtml(w.id)}">End Task</button>
+            </div>
+          `).join('') : '<div class="app-pad" style="color:var(--text-secondary)">No open windows.</div>'}
+        </div>
+      </div>
+    `;
+    bodyEl.querySelector('#tm-refresh').addEventListener('click', draw);
+    bodyEl.querySelectorAll('[data-focus]').forEach((b) => b.addEventListener('click', () => { ctx.focusWindow(b.dataset.focus); draw(); }));
+    bodyEl.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => { ctx.closeWindow(b.dataset.close); draw(); }));
+  }
+  draw();
+}
+
+/* 14. HIMAL App Store (Curated Debian / Flatpak Catalog) */
+const STORE_APPS = [
+  { name: 'Firefox', cat: 'Internet', desc: 'Fast, privacy-focused web browser.', cmd: 'flatpak install flathub org.mozilla.firefox' },
+  { name: 'VLC Media Player', cat: 'Media', desc: 'Universal audio & video player.', cmd: 'flatpak install flathub org.videolan.VLC' },
+  { name: 'LibreOffice', cat: 'Office', desc: 'Docs, spreadsheets, and presentations.', cmd: 'flatpak install flathub org.libreoffice.LibreOffice' },
+  { name: 'GIMP', cat: 'Graphics', desc: 'Open-source image editor.', cmd: 'flatpak install flathub org.gimp.GIMP' },
+  { name: 'Inkscape', cat: 'Graphics', desc: 'Vector illustration tool.', cmd: 'flatpak install flathub org.inkscape.Inkscape' },
+  { name: 'Audacity', cat: 'Media', desc: 'Multi-track audio editor.', cmd: 'flatpak install flathub org.audacityteam.Audacity' },
+  { name: 'VS Code', cat: 'Developer', desc: 'Code editor with extensions.', cmd: 'flatpak install flathub com.visualstudio.code' },
+  { name: 'Obsidian', cat: 'Productivity', desc: 'Markdown knowledge base & notes.', cmd: 'flatpak install flathub md.obsidian.Obsidian' }
+];
+
+function renderAppStore(bodyEl, ctx) {
+  bodyEl.innerHTML = `
+    <div class="fm-layout">
+      <div class="app-toolbar">
+        <strong>HIMAL App Store</strong>
+        <input class="input" id="store-q" placeholder="Search Flatpak apps..." style="margin-left:auto;width:210px" />
+      </div>
+      <div class="app-pad" id="store-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  `;
+  const listEl = bodyEl.querySelector('#store-list');
+  const draw = (q = '') => {
+    const f = q.trim().toLowerCase();
+    const items = f ? STORE_APPS.filter((a) => a.name.toLowerCase().includes(f) || a.cat.toLowerCase().includes(f)) : STORE_APPS;
+    listEl.innerHTML = items.map((a) => `
+      <div class="app-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div>
+          <strong>${escapeHtml(a.name)}</strong> <span class="badge">${escapeHtml(a.cat)}</span><br/>
+          <small style="color:var(--text-secondary)">${escapeHtml(a.desc)}</small>
+        </div>
+        <button class="btn btn-primary" data-cmd="${escapeHtml(a.cmd)}">Copy Install Cmd</button>
+      </div>
+    `).join('') || '<small style="color:var(--text-secondary)">No apps matched.</small>';
+    listEl.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => {
+      navigator.clipboard?.writeText(b.dataset.cmd).catch(() => {});
+      ctx.toast(`Install command copied: ${b.dataset.cmd}`, 'success');
+    }));
+  };
+  bodyEl.querySelector('#store-q').addEventListener('input', (e) => draw(e.target.value));
+  draw();
 }
 
 /* 12. About HIMAL OS */
