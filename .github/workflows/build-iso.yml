@@ -53,12 +53,48 @@ jobs:
             qemu-boot-*.log
           if-no-files-found: error
 
+      - name: Install GitHub CLI
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          install -d -m 0755 /etc/apt/keyrings
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg
+          chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list
+          apt-get update
+          apt-get install -y gh
+
       - name: Attach ISO to GitHub Release (on tags)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -eu
           TAG="${GITHUB_REF_NAME}"
+          # GitHub rejects a single release asset at or above 2 GiB. The v0.3.2 ISO is larger.
+          LIMIT=2147483648
+          for f in out/*; do
+            [ -f "$f" ] || continue
+            size=$(stat -c%s "$f")
+            if [ "$size" -ge "$LIMIT" ]; then
+              base=$(basename "$f")
+              split -b 1900M -d -a 2 "$f" "out/${base}.part"
+              rm -f "$f"
+              echo "Split ${base} (${size} bytes) because it exceeds the 2 GiB release limit"
+            fi
+          done
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          cat > out/README-ASSETS.txt << EOF
+          HIMAL OS ${TAG}
+
+          GitHub release assets must be smaller than 2 GiB. If the ISO was larger, download every
+          NAME.iso.partNN file and reassemble it:
+
+            cat NAME.iso.part* > NAME.iso
+            sha256sum -c SHA256SUMS.txt
+
+          The unsplit ISO is also stored as the himal-os-iso artifact on this workflow run:
+          ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber
           else
