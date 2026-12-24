@@ -61,14 +61,17 @@ vm.swappiness=10
 vm.vfs_cache_pressure=50
 EOF
 
-# Make live session easy (lightdm autologin for live user)
+# LightDM: do NOT hardcode live-user autologin so installed systems always show login
 mkdir -p /etc/lightdm/lightdm.conf.d
 cat > /etc/lightdm/lightdm.conf.d/10-himal.conf << 'EOF'
 [Seat:*]
 greeter-hide-users=false
-autologin-user=himal
-autologin-user-timeout=0
 EOF
+
+# Enable i386 multiarch inside the installed image for 32-bit Windows apps (wine32)
+if command -v dpkg >/dev/null 2>&1; then
+  dpkg --add-architecture i386 || echo "WARN: failed to enable i386 multiarch" >&2
+fi
 
 # HIMAL App Store branding (gnome-software frontend)
 mkdir -p /usr/share/applications
@@ -86,12 +89,20 @@ Categories=System;PackageManager;
 StartupNotify=true
 EOF
 
-# Windows 7 look: install GTK/icon themes (best-effort, needs internet during build)
+# Himal classic look: install optional GTK/icon themes with explicit warning logging
 mkdir -p /usr/share/themes /usr/share/icons
 if command -v git >/dev/null 2>&1; then
   TMPD=$(mktemp -d)
-  git clone --depth=1 https://github.com/B00merang-Project/Windows-7.git "$TMPD/win7-theme" && cp -r "$TMPD/win7-theme" "/usr/share/themes/Windows 7" || true
-  git clone --depth=1 https://github.com/B00merang-Project/Windows-7-Icons.git "$TMPD/win7-icons" && cp -r "$TMPD/win7-icons" "/usr/share/icons/Windows 7" || true
+  if git clone --depth=1 https://github.com/B00merang-Project/Windows-7.git "$TMPD/win7-theme"; then
+    cp -r "$TMPD/win7-theme" "/usr/share/themes/Himal-Classic"
+  else
+    echo "WARN: optional GTK theme clone failed; falling back to Greybird" >&2
+  fi
+  if git clone --depth=1 https://github.com/B00merang-Project/Windows-7-Icons.git "$TMPD/win7-icons"; then
+    cp -r "$TMPD/win7-icons" "/usr/share/icons/Himal-Classic"
+  else
+    echo "WARN: optional icon theme clone failed; falling back to Papirus" >&2
+  fi
   rm -rf "$TMPD"
 fi
 
