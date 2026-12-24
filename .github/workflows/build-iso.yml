@@ -30,13 +30,19 @@ jobs:
         run: |
           chmod +x scripts/build-iso.sh
           ./scripts/build-iso.sh
-      - name: QEMU smoke test (basic)
+      - name: QEMU smoke test (BIOS & UEFI)
         run: |
-          apt-get update && apt-get install -y qemu-system-x86
+          apt-get update && apt-get install -y qemu-system-x86 ovmf
           ISO=$(ls -1 out/*.iso | head -n 1)
-          timeout 300 qemu-system-x86_64 -m 2048 -smp 2 -cdrom "$ISO" -boot d -nographic -serial mon:stdio > qemu-boot.log 2>&1 || true
-          tail -n 50 qemu-boot.log || true
-          echo "Smoke test log captured (best-effort)."
+          test -s "$ISO" || { echo "ERROR: ISO missing or empty"; exit 1; }
+          echo "=== BIOS boot test ==="
+          timeout 180 qemu-system-x86_64 -m 2048 -smp 2 -cdrom "$ISO" -boot d -nographic -serial mon:stdio > qemu-boot-bios.log 2>&1 || true
+          tail -n 40 qemu-boot-bios.log || true
+          grep -Eiq "(Linux version|systemd|himalos|login:|ISOLINUX|GRUB)" qemu-boot-bios.log || { echo "ERROR: BIOS QEMU smoke test did not reach boot/kernel"; exit 1; }
+          echo "=== UEFI boot test ==="
+          timeout 180 qemu-system-x86_64 -m 2048 -smp 2 -bios /usr/share/ovmf/OVMF.fd -cdrom "$ISO" -boot d -nographic -serial mon:stdio > qemu-boot-uefi.log 2>&1 || true
+          tail -n 40 qemu-boot-uefi.log || true
+          grep -Eiq "(Linux version|systemd|himalos|login:|GRUB|UEFI|BdsDxe)" qemu-boot-uefi.log || { echo "ERROR: UEFI QEMU smoke test did not reach boot/kernel"; exit 1; }
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
@@ -44,7 +50,7 @@ jobs:
           name: himal-os-iso
           path: |
             out/*
-            qemu-boot.log
+            qemu-boot-*.log
           if-no-files-found: error
 
       - name: Attach ISO to GitHub Release (on tags)
