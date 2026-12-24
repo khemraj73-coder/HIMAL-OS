@@ -11,7 +11,7 @@ Built to be lightweight, simple, and usable for everyone.
 - ✅ Modern drivers, apps, Wi-Fi, Bluetooth, sound, USB support
 - ✅ Windows app compatibility (Wine, best-effort)
 
-> Status: **v0.2.1 Alpha (ISO builds green; release assets being finalized)**
+> Status: **v0.3.0 (Desktop Environment + Debian 12 ISO Build)**
 
 ## Why
 
@@ -53,7 +53,7 @@ Or use GitHub Actions: **Actions → Build ISO → Run workflow**.
 ## Test
 
 ```bash
-./scripts/test-qemu.sh out/himal-os-0.1.0-amd64.iso
+./scripts/test-qemu.sh out/himal-os-0.3.0-amd64.iso
 ```
 
 ## Docs
