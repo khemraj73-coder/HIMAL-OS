@@ -222,6 +222,10 @@ function renderSettings(bodyEl, ctx, initialSection) {
           </select>
         </div>
         <div class="settings-row">
+          <div class="settings-row-label"><strong>Ultra-Lite Mode</strong><small>Disable glass blur and animations for maximum speed on older hardware</small></div>
+          <button class="btn" id="set-ultralite">${!s.personalization.glassEffects && !s.personalization.animations ? 'Disable Ultra-Lite' : 'Enable Ultra-Lite'}</button>
+        </div>
+        <div class="settings-row">
           <div class="settings-row-label"><strong>Glass Effects</strong><small>Backdrop blur on windows, taskbar, and menus</small></div>
           <input type="checkbox" id="set-glass" ${s.personalization.glassEffects ? 'checked' : ''} />
         </div>
@@ -247,6 +251,12 @@ function renderSettings(bodyEl, ctx, initialSection) {
         </div>
       `;
       contentEl.querySelector('#set-theme').addEventListener('change', (e) => ctx.saveSettings({ personalization: { theme: e.target.value } }));
+      contentEl.querySelector('#set-ultralite').addEventListener('click', () => {
+        const isLite = !s.personalization.glassEffects && !s.personalization.animations;
+        ctx.saveSettings({ personalization: { glassEffects: isLite, animations: isLite } });
+        ctx.toast(isLite ? 'Standard visuals restored' : 'Ultra-Lite Mode enabled', 'success');
+        show(sec);
+      });
       contentEl.querySelector('#set-glass').addEventListener('change', (e) => ctx.saveSettings({ personalization: { glassEffects: e.target.checked } }));
       contentEl.querySelector('#set-anim').addEventListener('change', (e) => ctx.saveSettings({ personalization: { animations: e.target.checked } }));
       contentEl.querySelector('#set-font').addEventListener('change', (e) => ctx.saveSettings({ personalization: { fontSize: e.target.value } }));

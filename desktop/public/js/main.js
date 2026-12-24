@@ -316,6 +316,22 @@ document.addEventListener('keydown', (e) => {
       const idx = list.findIndex((w) => w.id === focused);
       wm.focus(list[(idx + 1) % list.length].id);
     }
+  } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp')) {
+    const focused = wm.getFocusedId();
+    const win = focused ? wm.windows.get(focused) : null;
+    if (win) {
+      e.preventDefault();
+      if (e.key === 'ArrowUp') {
+        wm.toggleMaximize(win.id);
+      } else {
+        win.maximized = false;
+        win.el.classList.remove('maximized');
+        win.el.style.top = '0px';
+        win.el.style.height = `calc(100vh - var(--taskbar-height))`;
+        win.el.style.left = e.key === 'ArrowLeft' ? '0px' : `${Math.floor(window.innerWidth / 2)}px`;
+        win.el.style.width = `${Math.floor(window.innerWidth / 2)}px`;
+      }
+    }
   } else if (e.key === 'Escape') {
     closeMenus();
   }
