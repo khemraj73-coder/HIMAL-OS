@@ -103,6 +103,68 @@ fn choose_download_directory() -> Option<PathBuf> {
     (length > 0).then(|| PathBuf::from(String::from_utf16_lossy(&path[..length])))
 }
 
+#[cfg(not(windows))]
+fn choose_download_directory() -> Option<PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        run_folder_picker(
+            "osascript",
+            &[
+                "-e",
+                "POSIX path of (choose folder with prompt \"Select download folder\")",
+            ],
+        )
+    }
+    #[cfg(target_os = "linux")]
+    {
+        // Prefer zenity, then the KDE dialog; both print the chosen path.
+        run_folder_picker(
+            "zenity",
+            &[
+                "--file-selection",
+                "--directory",
+                "--title=Select download folder",
+            ],
+        )
+        .or_else(|| {
+            run_folder_picker(
+                "kdialog",
+                &["--getexistingdirectory", ".", "Select download folder"],
+            )
+        })
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        None
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn run_folder_picker(program: &str, args: &[&str]) -> Option<PathBuf> {
+    let output = std::process::Command::new(program).args(args).output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    clean_picked_folder(&String::from_utf8_lossy(&output.stdout))
+}
+
+/// Normalise folder-picker stdout: dialog tools print exactly one path
+/// (osascript appends a trailing separator, which is stripped here while
+/// keeping the filesystem root intact).
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn clean_picked_folder(raw: &str) -> Option<PathBuf> {
+    let first = raw.lines().next()?.trim();
+    if first.is_empty() {
+        return None;
+    }
+    let trimmed = first.trim_end_matches('/');
+    if trimmed.is_empty() {
+        Some(PathBuf::from("/"))
+    } else {
+        Some(PathBuf::from(trimmed))
+    }
+}
+
 fn validate_expected_sha256(value: &str) -> Result<Option<String>, &'static str> {
     let value = value.trim();
     if value.is_empty() {
@@ -1195,7 +1257,6 @@ impl DownloaderApp {
             if ui.add_enabled(!self.running, egui::TextEdit::singleline(&mut self.download_directory).hint_text("C:/Users/Name/Downloads")).changed() {
                 self.persist_preferences();
             }
-            #[cfg(windows)]
             if ui.add_enabled(!self.running, egui::Button::new(localized(
                 self.language,
                 "Browse…",
@@ -1207,7 +1268,7 @@ impl DownloaderApp {
                     self.persist_preferences();
                 }
             }
-            ui.label(localized(self.language, "Enter a full folder path. The folder is created automatically when a download starts.", "पूरा फोल्डर पथ लेख्नुहोस्। डाउनलोड सुरु हुँदा फोल्डर आफैँ बनाइन्छ।", "पूरा फ़ोल्डर पथ दर्ज करें। डाउनलोड शुरू होने पर फ़ोल्डर अपने-आप बनाया जाएगा।"));
+            ui.label(localized(self.language, "Enter a full folder path, or use Browse. The folder is created automatically when a download starts.", "पूरा फोल्डर पथ लेख्नुहोस् वा Browse प्रयोग गर्नुहोस्। डाउनलोड सुरु हुँदा फोल्डर आफैँ बनाइन्छ।", "पूरा फ़ोल्डर पथ दर्ज करें या Browse का उपयोग करें। डाउनलोड शुरू होने पर फ़ोल्डर अपने-आप बनाया जाएगा।"));
         });
         ui.add_space(8.0);
         ui.group(|ui| {
@@ -2464,6 +2525,23 @@ impl eframe::App for DownloaderApp {
 #[cfg(test)]
 mod tests {
     use super::parse_progress_line;
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn picked_folder_output_is_cleaned() {
+        use std::path::PathBuf;
+        assert_eq!(
+            super::clean_picked_folder("/tmp/downloads\n"),
+            Some(PathBuf::from("/tmp/downloads"))
+        );
+        assert_eq!(
+            super::clean_picked_folder("/Users/test/Downloads/"),
+            Some(PathBuf::from("/Users/test/Downloads"))
+        );
+        assert_eq!(super::clean_picked_folder("/"), Some(PathBuf::from("/")));
+        assert_eq!(super::clean_picked_folder("  \n"), None);
+        assert_eq!(super::clean_picked_folder(""), None);
+    }
 
     #[test]
     fn portable_marker_places_database_beside_the_application() {

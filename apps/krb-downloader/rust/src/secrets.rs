@@ -7,13 +7,14 @@
 //! 1. an explicit environment variable named by the caller
 //!    (`--ftp-password-env NAME` — the *value* never appears in argv),
 //! 2. the operating system credential store (Linux Secret Service via
-//!    `secret-tool`, macOS Keychain via `security`), keyed by
+//!    `secret-tool`, macOS Keychain via `security`, Windows Credential
+//!    Manager via the Win32 credential API), keyed by
 //!    `ftp:<host>:<username>`,
 //! 3. a password embedded in a one-off FTP URL (single CLI runs only; queue
 //!    URLs are credential-free by validation).
 //!
-//! When no OS store is available (for example Windows without Credential
-//! Manager integration, or a headless Linux box without `secret-tool`), a
+//! When no OS store is available (for example a headless Linux box
+//! without `secret-tool`), a
 //! process-local session store is used instead: secrets live in memory for
 //! the current run only and are never persisted. The GUI can save into the
 //! OS store where supported; the session store is the documented fallback.
@@ -72,10 +73,9 @@ impl SecretStore for SessionSecretStore {
     }
 }
 
-/// OS credential store accessed through the platform's standard CLI tool
-/// (`secret-tool` on Linux, `security` on macOS). On Windows this backend is
-/// unavailable until Credential Manager integration lands; callers fall back
-/// to the session store there.
+/// OS credential store accessed through the platform's standard mechanism
+/// (`secret-tool` on Linux, `security` on macOS, the Win32 credential API
+/// on Windows).
 #[derive(Debug, Default)]
 pub struct OsKeychainStore;
 
@@ -90,7 +90,13 @@ impl OsKeychainStore {
         {
             std::path::Path::new("/usr/bin/security").exists()
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(windows)]
+        {
+            // CredWriteW/CredReadW ship with Windows itself; no extra tool
+            // needs to be present on PATH.
+            true
+        }
+        #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
         {
             false
         }
@@ -142,7 +148,11 @@ impl SecretStore for OsKeychainStore {
             }
             Ok(())
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(windows)]
+        {
+            windows_set_credential(key, secret)
+        }
+        #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
         {
             let _ = (key, secret);
             bail!("OS credential store is not available on this platform")
@@ -182,7 +192,11 @@ impl SecretStore for OsKeychainStore {
             let value = String::from_utf8_lossy(&output.stdout).trim().to_owned();
             Ok((!value.is_empty()).then_some(value))
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(windows)]
+        {
+            windows_get_credential(key)
+        }
+        #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
         {
             let _ = key;
             bail!("OS credential store is not available on this platform")
@@ -224,7 +238,11 @@ impl SecretStore for OsKeychainStore {
             }
             Ok(())
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(windows)]
+        {
+            windows_delete_credential(key)
+        }
+        #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
         {
             let _ = key;
             bail!("OS credential store is not available on this platform")
@@ -240,11 +258,102 @@ impl SecretStore for OsKeychainStore {
         {
             "macOS Keychain"
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(windows)]
+        {
+            "Windows Credential Manager"
+        }
+        #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
         {
             "unavailable on this platform"
         }
     }
+}
+
+/// Windows Credential Manager target names are namespaced so KRB entries
+/// never collide with credentials other applications store generically.
+#[cfg(windows)]
+fn windows_target_name(key: &str) -> String {
+    format!("krb-downloader:{key}")
+}
+
+#[cfg(windows)]
+fn windows_wide(value: &str) -> Vec<u16> {
+    value.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+#[cfg(windows)]
+fn windows_set_credential(key: &str, secret: &str) -> Result<()> {
+    use windows_sys::Win32::Security::Credentials::{
+        CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredWriteW,
+    };
+
+    let target = windows_target_name(key);
+    let mut target_wide = windows_wide(&target);
+    let mut user_wide = windows_wide(key);
+    // Generic-credential passwords are stored as UTF-16LE bytes.
+    let mut blob: Vec<u8> = secret.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let credential = CREDENTIALW {
+        Flags: 0,
+        Type: CRED_TYPE_GENERIC,
+        TargetName: target_wide.as_mut_ptr(),
+        Comment: std::ptr::null_mut(),
+        LastWritten: unsafe { std::mem::zeroed() },
+        CredentialBlobSize: u32::try_from(blob.len()).unwrap_or(u32::MAX),
+        CredentialBlob: if blob.is_empty() {
+            std::ptr::null_mut()
+        } else {
+            blob.as_mut_ptr()
+        },
+        Persist: CRED_PERSIST_LOCAL_MACHINE,
+        AttributeCount: 0,
+        Attributes: std::ptr::null_mut(),
+        TargetAlias: std::ptr::null_mut(),
+        UserName: user_wide.as_mut_ptr(),
+    };
+    if unsafe { CredWriteW(&credential, 0) } == 0 {
+        bail!("Windows Credential Manager failed to store the credential");
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+fn windows_get_credential(key: &str) -> Result<Option<String>> {
+    use windows_sys::Win32::Security::Credentials::{
+        CRED_TYPE_GENERIC, CREDENTIALW, CredFree, CredReadW,
+    };
+
+    let target = windows_target_name(key);
+    let target_wide = windows_wide(&target);
+    let mut found: *mut CREDENTIALW = std::ptr::null_mut();
+    let ok = unsafe { CredReadW(target_wide.as_ptr(), CRED_TYPE_GENERIC, 0, &mut found) };
+    if ok == 0 || found.is_null() {
+        return Ok(None);
+    }
+    // Copy the blob out first; CredFree releases the whole structure.
+    let (size, blob_pointer) =
+        unsafe { ((*found).CredentialBlobSize as usize, (*found).CredentialBlob) };
+    let mut bytes = Vec::new();
+    if size > 0 && !blob_pointer.is_null() {
+        bytes = unsafe { std::slice::from_raw_parts(blob_pointer, size) }.to_vec();
+    }
+    unsafe { CredFree(found.cast::<std::ffi::c_void>()) };
+    let units: Vec<u16> = bytes
+        .chunks_exact(2)
+        .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
+        .collect();
+    Ok(Some(String::from_utf16_lossy(&units)))
+}
+
+#[cfg(windows)]
+fn windows_delete_credential(key: &str) -> Result<()> {
+    use windows_sys::Win32::Security::Credentials::{CRED_TYPE_GENERIC, CredDeleteW};
+
+    let target = windows_target_name(key);
+    let target_wide = windows_wide(&target);
+    if unsafe { CredDeleteW(target_wide.as_ptr(), CRED_TYPE_GENERIC, 0) } == 0 {
+        bail!("Windows Credential Manager failed to delete the credential");
+    }
+    Ok(())
 }
 
 fn validate_key(key: &str) -> Result<()> {
@@ -348,6 +457,17 @@ mod tests {
         assert_eq!(store.get("ftp:example.test:alice").unwrap(), None);
         assert!(store.set("", "x").is_err());
         assert!(store.set(&"k".repeat(300), "x").is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_credential_manager_is_the_os_backend() {
+        assert!(OsKeychainStore::available());
+        assert_eq!(OsKeychainStore.backend_name(), "Windows Credential Manager");
+        assert_eq!(
+            windows_target_name("ftp:example.test:alice"),
+            "krb-downloader:ftp:example.test:alice"
+        );
     }
 
     #[test]

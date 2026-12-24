@@ -172,6 +172,26 @@ fn mapped_preferences(settings: &Map<String, Value>) -> Value {
         .get("update_checks")
         .and_then(Value::as_bool)
         .unwrap_or(false);
+    // The Python app stores the user's chosen download folder; keep it
+    // unless it is implausible (overlong or containing control characters).
+    let download_directory = settings
+        .get("download_directory")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    let download_directory = if download_directory.len() > 1024
+        || download_directory.chars().any(char::is_control)
+    {
+        ""
+    } else {
+        download_directory
+    };
+    // Python tracks the first-run disclaimer as `first_run` (default true);
+    // Rust stores the inverse as `onboarding_completed`.
+    let first_run = settings
+        .get("first_run")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
     let schedule_start = settings
         .get("schedule_start_at")
         .and_then(Value::as_str)
@@ -196,6 +216,8 @@ fn mapped_preferences(settings: &Map<String, Value>) -> Value {
         "segments": segments,
         "clipboard_monitor": clipboard_monitor,
         "update_checks_enabled": update_checks,
+        "download_directory": download_directory,
+        "onboarding_completed": !first_run,
         "schedule_start_at": schedule_start,
         "schedule_stop_at": schedule_stop
     })
@@ -530,7 +552,7 @@ mod tests {
 
         fs::write(
             &settings_path,
-            r#"{"language":"ne","theme":"dark","max_concurrent":5,"speed_limit_bps":0,"download_directory":"D:/Downloads","api_token":"must-not-import","integrations":{"refresh_token":"nested-secret","label":"safe"}}"#,
+            r#"{"language":"ne","theme":"dark","max_concurrent":5,"speed_limit_bps":0,"download_directory":"D:/Downloads","first_run":false,"api_token":"must-not-import","integrations":{"refresh_token":"nested-secret","label":"safe"}}"#,
         ).unwrap();
 
         let legacy = Connection::open(&history_path).unwrap();
@@ -620,6 +642,8 @@ mod tests {
         .unwrap();
         assert_eq!(preferences["language"], "nepali");
         assert_eq!(preferences["max_concurrent_downloads"], 5);
+        assert_eq!(preferences["download_directory"], "D:/Downloads");
+        assert_eq!(preferences["onboarding_completed"], true);
 
         // Verify the exact loader used by the desktop app sees imported preferences.
         let storage = crate::storage::Storage::open(&target_path).unwrap();
@@ -629,6 +653,8 @@ mod tests {
         assert_eq!(loaded.max_concurrent_downloads, 5);
         assert_eq!(loaded.retry_attempts, 3);
         assert_eq!(loaded.max_bandwidth_bytes_per_second, None);
+        assert_eq!(loaded.download_directory, "D:/Downloads");
+        assert!(loaded.onboarding_completed);
         drop(storage);
         drop(target);
 

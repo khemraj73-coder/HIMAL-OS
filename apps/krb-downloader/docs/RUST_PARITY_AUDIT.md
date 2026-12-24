@@ -102,3 +102,67 @@ A passing Rust unit-test matrix proves only that the tested Rust code passed tho
 - GitHub Actions runs for the corrected head `739f4a09044c85e234ef3608ed6a3f56ab8c1768` were queued/pending without jobs at the time of this update. Follow-up runs created by the formatting bot on `310259ad6174867658513338e721f2cad03a87a3` were marked `action_required` with no jobs. Maintainer approval/re-run is required before claiming the corrected build and tests passed.
 - The previous executed cross-platform test run on `5a3528dffcedace842d8c497c8a9c7e1f193fbb4` failed: Windows compilation lacked the Shell Common feature; macOS and Ubuntu had 2 failing checksum-manifest tests. These failures are addressed in later commits above but await fresh executed CI evidence.
 - FTP/explicit FTPS and finite HLS have standalone Rust CLI previews, but GUI/queue integration and protocol E2E tests remain incomplete. Scheduler, clipboard confirmation, browser handoff, full Nepali/English/Hindi localization, signed release and manual Windows 10/11 QA also remain incomplete. Python remains the stable reference and must not be removed until every retained feature passes parity and release gates.
+
+## Addendum — pro feature port (2026-12-24)
+
+This addendum supersedes the row statuses above for the capabilities listed
+here. It records source-level implementation only: exact-head CI, manual QA
+and release gates below remain open, and Python stays the stable reference
+until they pass.
+
+Implemented in this change set (in `apps/krb-downloader/rust/` in the
+HIMAL-OS checkout; to be ported to the `rust-v2-rewrite` branch):
+
+- Segmented downloads are configurable (1–32 workers, default 8) and are
+  crash-resumable via an atomic `.krb-segments.json` sidecar keyed by URL
+  fingerprint, total size, ETag/Last-Modified validators and segment
+  geometry; only fully synced ranges are recorded.
+- Schedule windows (one-shot and daily, including overnight) exist in the
+  CLI (`--schedule-start/stop`), in Settings, and as a GUI start gate; an
+  already-passed one-shot window fails fast, and cancellation interrupts
+  the wait.
+- Clipboard confirmation is implemented (off by default): paste events and
+  a throttled native clipboard read feed a de-duplicating monitor that
+  prompts instead of auto-downloading.
+- Browser handoff is implemented wire-compatibly with the Python extension
+  protocol (loopback only, Bearer token, Origin/Host allow-list).
+- FTP/FTPS and HLS run through the shared CLI engine (classification in
+  `dispatch_download`), so GUI paste and queue jobs reach them, including
+  `--hls-to-mp4` stream-copy conversion. Credentials resolve env → OS
+  keychain (Linux Secret Service, macOS Keychain, Windows Credential
+  Manager) → session store → URL, and are never persisted. Protocol
+  fixture E2E tests remain a gate (below).
+- HTTP mirror fallback (`--mirror`, queue request state, max 8
+  credential-free HTTP(S) mirrors), conflict policies, per-download speed
+  limits, and `--check-updates` / `--set-credential` /
+  `--delete-credential` CLI commands are implemented.
+- Localisation: the catalogue holds 92 keys in each of English, Nepali and
+  Hindi with an automated parity test; remaining screens use inline
+  trilingual strings. Linguistic QA on real devices remains a gate.
+- History categories (schema v2 with migration), the speed graph, and the
+  micro-benchmark example are implemented. Python import now also maps
+  `download_directory` and `first_run` → `onboarding_completed`.
+- Windows notifications (PowerShell balloon tip) and a cross-platform
+  folder picker (Windows shell dialog, macOS `osascript`, Linux
+  zenity/kdialog) are implemented; the Windows-only code paths are
+  compile-verified only by CI at this stage.
+
+Decisions recorded here:
+
+- History retention: records are kept until the user clears them manually
+  (GUI confirm-clear exists). There is deliberately no silent auto-delete.
+- Background-on-close minimises the window instead of quitting; a true
+  system-tray icon is not bundled (no new dependency was added for it).
+
+Remaining gates (unchanged, still required before any stable release):
+
+- Exact-head `cargo fmt --check`, `cargo test --locked --all-targets`,
+  `cargo clippy --locked --all-targets -- -D warnings` and release builds
+  on Windows, macOS and Linux via CI (the authoring sandbox had no Rust
+  toolchain, so these could not be run locally).
+- Signed installer, clean-VM install/upgrade/uninstall and data
+  preservation, and manual Windows 10/11 GUI/accessibility/HiDPI QA.
+- Browser-extension end-to-end tests (Chromium/Firefox) and FTP/HLS
+  protocol fixture end-to-end tests.
+- Startup/RAM/CPU/throughput benchmarks against the Python baseline on the
+  same hardware.

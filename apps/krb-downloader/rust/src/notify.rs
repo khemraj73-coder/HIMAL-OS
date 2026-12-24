@@ -2,9 +2,9 @@
 //!
 //! Notifications are opt-in (off by default, like the Python edition's
 //! privacy-first defaults). Delivery uses each platform's standard tool:
-//! `notify-send` on Linux and `osascript` on macOS. On Windows there is no
-//! dependency-free toast path, so notification is a documented no-op there
-//! and the in-app status line remains the signal. Notification is
+//! `notify-send` on Linux, `osascript` on macOS, and a PowerShell balloon
+//! tip (`System.Windows.Forms.NotifyIcon`, which works for unpackaged apps
+//! where toast registration would be required) on Windows. Notification is
 //! fire-and-forget: failures never affect a download.
 
 use std::process::{Command, Stdio};
@@ -16,6 +16,20 @@ pub fn escape_applescript(value: &str) -> String {
         match c {
             '\\' => out.push_str("\\\\"),
             '"' => out.push_str("\\\""),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Escape a string for inclusion in a single-quoted PowerShell literal
+/// (embedded quotes are doubled, line breaks flattened).
+pub fn escape_powershell(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    for c in value.chars() {
+        match c {
+            '\'' => out.push_str("''"),
+            '\r' | '\n' => out.push(' '),
             _ => out.push(c),
         }
     }
@@ -43,7 +57,39 @@ pub fn notification_command(title: &str, body: &str) -> Option<(String, Vec<Stri
 }
 
 /// Build the platform notification command, when one exists.
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(windows)]
+pub fn notification_command(title: &str, body: &str) -> Option<(String, Vec<String>)> {
+    // A balloon tip via WinForms works for unpackaged executables (toasts
+    // would need an installed AppUserModelId registration). The short
+    // Start-Sleep keeps the NotifyIcon alive long enough to display; the
+    // detached PowerShell process then exits on its own. Any failure is
+    // silent, exactly like the other platforms.
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $n = New-Object System.Windows.Forms.NotifyIcon; \
+         $n.Icon = [System.Drawing.SystemIcons]::Information; \
+         $n.BalloonTipIcon = 'Info'; \
+         $n.BalloonTipTitle = '{}'; \
+         $n.BalloonTipText = '{}'; \
+         $n.Visible = $true; $n.ShowBalloonTip(4000); Start-Sleep -Seconds 5",
+        escape_powershell(title),
+        escape_powershell(body)
+    );
+    Some((
+        "powershell".to_owned(),
+        vec![
+            "-NoProfile".to_owned(),
+            "-STA".to_owned(),
+            "-WindowStyle".to_owned(),
+            "Hidden".to_owned(),
+            "-Command".to_owned(),
+            script,
+        ],
+    ))
+}
+
+/// Build the platform notification command, when one exists.
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub fn notification_command(_title: &str, _body: &str) -> Option<(String, Vec<String>)> {
     None
 }
@@ -101,6 +147,25 @@ mod tests {
         assert_eq!(program, "osascript");
         assert!(args[1].contains("display notification"));
         assert!(args[1].contains("T \\\"x\\\""));
+    }
+
+    #[test]
+    fn powershell_escaping_doubles_quotes_and_flattens_lines() {
+        assert_eq!(escape_powershell("plain"), "plain");
+        assert_eq!(escape_powershell("it's fine"), "it''s fine");
+        assert_eq!(escape_powershell("a\r\nb"), "a  b");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_command_builds_balloon_tip_invocation() {
+        let (program, args) = notification_command("KRB DOWNLOADER", "it's done").unwrap();
+        assert_eq!(program, "powershell");
+        assert!(args.iter().any(|arg| arg == "-Command"));
+        let script = &args[args.len() - 1];
+        assert!(script.contains("NotifyIcon"));
+        assert!(script.contains("it''s done"));
+        assert!(script.contains("'KRB DOWNLOADER'"));
     }
 
     #[test]

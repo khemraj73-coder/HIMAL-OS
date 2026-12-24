@@ -35,11 +35,13 @@ with a fresh partial file, so a dead source never poisons the next attempt.
 Only credential-free HTTP(S) mirrors are accepted.
 
 FTP passwords are resolved in this order: environment variable
-(`--ftp-password-env NAME`), saved credential (OS keychain on Linux/macOS
-via the platform secret service, or an in-memory session store), then the
-URL itself. Credentials are never persisted in settings, history, or the
-saved queue. In the GUI use Settings → FTP credentials; the password field
-is write-only and is cleared after saving.
+(`--ftp-password-env NAME`), saved credential (OS keychain — Linux Secret
+Service via `secret-tool`, macOS Keychain via `security`, Windows
+Credential Manager via the Win32 credential API — or an in-memory session
+store where no OS store exists), then the URL itself. Credentials are
+never persisted in settings, history, or the saved queue. In the GUI use
+Settings → FTP credentials; the password field is write-only and is
+cleared after saving.
 
 ## Scheduling
 
@@ -65,8 +67,8 @@ Downloads may be gated to a time window, in naive **local** time:
   extension origin; anything else is rejected. Start/stop and token
   display live in Settings → Browser handoff.
 - **Completion notifications**: opt-in OS notifications on finish
-  (`notify-send` on Linux, `osascript` on macOS, no-op elsewhere). Bodies
-  are truncated and never contain full URLs.
+  (`notify-send` on Linux, `osascript` on macOS, a PowerShell balloon tip
+  on Windows). Bodies are truncated and never contain full URLs.
 - **Update checker**: opt-in only. Checks the latest GitHub release for
   `khemraj73-coder/KRB-DOWNLOADER` and reports the version/URL in the GUI
   or via `--check-updates`. It downloads and installs nothing.
@@ -84,9 +86,13 @@ Downloads may be gated to a time window, in naive **local** time:
   Video, Audio, Archives, Programs, Other) from its destination filename
   and shown on the History page. Python history categories are preserved
   on import.
+- **Folder picker**: Settings → Default download folder offers Browse on
+  every platform (native shell dialog on Windows, `osascript` on macOS,
+  zenity/kdialog on Linux when installed). Typing a path always works.
 - **Python data import** (`--import-python-data-dir`) now also carries over
-  segment count, clipboard/update toggles and validated schedule strings.
-  Secrets are never imported.
+  segment count, clipboard/update toggles, the download folder, the
+  first-run onboarding state and validated schedule strings. Secrets are
+  never imported.
 
 ## Benchmarks
 
@@ -104,7 +110,9 @@ see `docs/PERFORMANCE_UI_STANDARD.md`.
 
 - Signed installers and release binaries are produced by CI on tagged
   releases; this checkout does not embed signing keys.
-- OS keychain storage is wired on Linux (`secret-tool`) and macOS
-  (`security`); on systems without either, the session store keeps the
-  credential only for the current run.
+- OS keychain storage is wired on Linux (`secret-tool`), macOS
+  (`security`) and Windows (Credential Manager); on systems without a
+  working OS store, the session store keeps the credential only for the
+  current run. The Windows paths are compile-verified only by CI (this
+  authoring environment had no Rust/Windows toolchain).
 - Notifications are best-effort fire-and-forget.
