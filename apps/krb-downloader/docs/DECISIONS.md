@@ -1,0 +1,46 @@
+# Decisions
+
+## 2026-12-12 — standard library first
+The HTTP engine, threading, persistence and CLI use the Python standard library. This reduces runtime dependencies and improves compatibility. urllib verifies TLS by default. Retry, Range and resume correctness remain our responsibility.
+
+## 2026-12-12 — CustomTkinter desktop shell
+CustomTkinter is an optional GUI dependency; the HTTP engine and CLI remain importable without it. UI work is isolated under `ui/`.
+
+## 2026-12-12 — cx_Freeze instead of PyInstaller
+Use cx_Freeze (PSF licence) plus Inno Setup for Windows packaging. This aligns with the project's no-GPL/LGPL-bundles policy. The freezer build script is isolated from normal setuptools installation.
+
+## 2026-12-12 — protocol boundaries
+FTP plaintext requires explicit opt-in; FTPS uses certificate validation and protected data connections. HLS is restricted to finite, unencrypted media playlists. Master, live, byte-range, init-map, low-latency and encrypted/DRM playlists are refused. HLS playlists are size- and segment-count-bounded.
+
+## 2026-12-12 — browser handoff security
+The browser extension acts only on a user-selected link context-menu item. It does not inspect pages or intercept navigation. The desktop listener binds to 127.0.0.1, authenticates a fresh in-memory bearer token and requires an exact extension-origin allowlist. Chromium and temporary Firefox development manifests are supplied.
+
+## 2026-12-12 — sensitive URL and header handling
+Persistent resume state stores URL and request-header hashes, not raw URLs or header values. Resume across sessions requires a remote ETag or Last-Modified validator. URLs with query strings, fragments or embedded credentials are excluded from local history. Legacy sensitive history rows are purged. Headers, proxy credentials and pairing tokens are not stored in settings. Sensitive custom headers are stripped on cross-origin redirects; HTTPS-to-HTTP redirects are blocked.
+
+## 2026-12-12 — local schedule format
+Desktop scheduling uses local, timezone-naive `YYYY-MM-DD HH:MM` values. A stop time prevents new downloads from starting; active downloads continue. Schedule changes take effect after restarting the application.
+
+## 2026-12-12 — encoded response and partial-path safety
+HTTP/HLS requests ask for identity content encoding and refuse compressed representations rather than risk saving bytes that do not match byte-range offsets. HTTP, FTP and HLS refuse symlinked, directory and hard-linked partial output paths before writing.
+
+## 2026-12-12 — fixed-range workers for v1.0
+Keep the HTTP worker count bounded and range boundaries deterministic. Dynamic work stealing adds state migration complexity and is deferred as a post-v1.0 performance optimization unless benchmarks demonstrate a correctness-preserving need.
+
+## 2026-12-12 — Phase 1 validation evidence
+The current `main` commit `e9482ae9ca03f1691dcbf48e52572e4dc1d5f44e` passed GitHub Actions run 527: pytest, Ruff and licence-notice checks on Python 3.12–3.15, plus the Windows executable and Inno Setup installer build. This closes the Phase 1 automated validation gate; it does not replace manual Windows, browser, security or legal review.
+
+## Deferred enhancements
+System tray, native notifications, drag/drop, simple/advanced modes, editable category rules, per-download speed limits, full accessibility certification and bundled Devanagari fonts remain outside the v1.0 release gate. A font will be bundled only after the exact file and OFL licence are verified.
+
+## 2026-12-12 — queue stress coverage and category-rule scope
+Keep built-in extension categories deterministic and safe for v1.0. A user-editable category-rule editor is deferred until a validated, accessible UI can be designed; custom rules are not accepted from untrusted settings. Added parallel queue-claim and lifecycle stress tests to verify the concurrency cap and cancellation transitions.
+
+## 2026-12-12 — installer integrity metadata
+Windows CI and release workflows generate a SHA-256 checksum file beside the Inno Setup installer and include it in uploaded/released artifacts. A successful checksum-generation step does not replace maintainer verification of the exact published file.
+
+## 2026-12-12 — Phase 2–8 engineering completion evidence
+The core implementation, automated local tests and Windows packaging workflow are recorded as complete. Manual Windows VM, real-browser, independent protocol-server, accessibility, security, licence and legal reviews remain explicit v1.0 release blockers. Community/release sign-off is not complete until those external checks and original tested-UI screenshots are supplied.
+
+## 2026-12-12 — documentation integrity gate
+Validate repository-local Markdown links and ensure CITATION.cff version matches the single application version source in CI and the Windows release workflow. This catches broken contributor/release navigation and stale citation metadata before packaging. It does not replace manual legal, licence or platform review.

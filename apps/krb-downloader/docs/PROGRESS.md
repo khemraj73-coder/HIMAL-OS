@@ -1,0 +1,123 @@
+# Project progress
+
+Last updated: 2026-12-13
+
+## Overall status
+
+<em>Pre-release; not v1.0.</em> The repository contains a working implementation path for the HTTP/HTTPS engine, queue, Nepali-first desktop shell, FTP/FTPS and finite plain-HLS adapters, optional browser link handoff, and Windows packaging. Do not publish a v1.0 release until current-head CI, Windows manual QA, installer verification, and the human security/licence review are complete.
+
+The current GitHub Actions run is the authority for automated status. A previous green run does not validate later commits. This workspace cannot reach GitHub for a local clone, so no local pytest/Ruff result is claimed.
+
+## Phase checklist
+
+- [x] Phase 1 — HTTP/HTTPS engine: byte-exact, resume, retry, redirect, privacy and partial-path safety coverage is implemented; current-head Python 3.12–3.15 CI and Windows packaging job passed on 2026-12-12. Dynamic work stealing is deferred as a post-v1.0 performance optimization.
+- [x] Phase 2 — queue, scheduler, bandwidth, categories and persistence: bounded queue, lifecycle recovery, schedule, limiter and local persistence are implemented; concurrent claim/lifecycle stress tests pass. Editable category rules remain an optional deferred enhancement.
+- [x] Phase 3 — desktop foundation implementation and automated checks are complete: Add URL, queue cards, progress, history, first-run and About flows are present. Native Windows UI, HiDPI and Nepali font rendering remain manual release checks.
+- [x] Phase 4 — core usability polish is implemented: graph, themes, locales, keyboard shortcuts and opt-in clipboard. Tray, notifications, drag/drop and advanced mode remain deferred; accessibility sign-off is a manual release check.
+- [x] Phase 5 — FTP/FTPS and finite plain-HLS adapters plus local byte-exact/refusal tests are implemented. Independent-server interoperability and certificate review remain manual release checks.
+- [x] Phase 6 — authenticated loopback handoff and Chromium/temporary Firefox extensions are implemented and locally tested. Chrome/Edge/Firefox end-to-end testing and permission review remain manual release checks.
+- [x] Phase 7 — cx_Freeze, Inno Setup, CI/release workflows and SHA-256 checksum generation are implemented and Windows CI builds pass. Clean Windows VM install/upgrade/uninstall remains a manual release check.
+- [x] Phase 8 — automated hardening, privacy controls, fault-injection tests and dependency-notice checks are implemented. Human security, privacy, transitive-licence and accessibility review remains a release blocker.
+- [x] Phase 9 — community documentation, hands-on manual QA guide and automated release-readiness checks are implemented: contributor guide, good-first-issue guide, translation/theme guides, issue/PR templates, citation metadata and release notes template. Human QA, trademark/legal review, original screenshots and maintainer sign-off remain release blockers; therefore v1.0 is not signed off.
+
+## Implemented inventory
+
+### Phase 1 — HTTP/HTTPS engine
+- [x] Direct HTTP/HTTPS transport with verified TLS and truthful `KRB-DOWNLOADER/<version>` User-Agent.
+- [x] Bounded 1–32 range workers, default 8, strict Content-Range validation and single-stream fallback.
+- [x] Redirect validation: credential-free HTTP(S) only, HTTPS downgrade blocked, sensitive custom headers stripped on cross-origin redirects.
+- [x] Identity content encoding is requested; unexpected compressed HTTP/HLS responses are refused to protect byte-range and output integrity.
+- [x] HTTP/FTP/HLS partial outputs reject pre-planted symlinks, directories and hard-linked files.
+- [x] Header name/value/size validation; reserved transport headers cannot be overridden.
+- [x] Numeric and HTTP-date Retry-After, 429 handling, bounded backoff and interruptible waits.
+- [x] Validator-backed resume with ETag/Last-Modified, atomic sidecar state and fsync-before-offset updates.
+- [x] State stores URL/header fingerprints rather than raw URLs or header values.
+- [x] SHA-256 verification, safe filename handling, Windows reserved-name protection and shared conflict policies.
+- [x] Unknown-size, empty, one-byte, interrupted, changed-validator, corrupted-state, disk-space and range-fallback tests.
+- [x] Sliding-window/EMA/average speed, ETA only when size is known, per-segment speed and thread-safe events.
+- [x] Pause/resume/cancel, cancellation cleanup and cooperative global bandwidth limiting.
+- [x] Custom headers and HTTP/HTTPS proxy support; proxy credentials and malformed proxy URLs are rejected.
+- [x] Phase 1 baseline Python 3.12–3.15 CI passed (pytest, Ruff and licence-notice check; run 527, commit `e9482ae9ca03f1691dcbf48e52572e4dc1d5f44e`).
+- [x] Existing local tests cover disk-space refusal, interrupted reads/retries, validator mutation, corrupted state, invalid ranges and fallback; add further long-duration/adversarial cases only when a concrete gap is identified in later security review.
+- [ ] Dynamic work stealing/segment reallocation is intentionally deferred; fixed range workers remain bounded.
+
+### Phase 2 — queue and local data
+- [x] Priority/FIFO queue, bounded concurrency and asynchronous DownloadManager.
+- [x] Pause/resume/cancel state handling, cancellation races and graceful shutdown recovery.
+- [x] Shared token-bucket bandwidth limiter with pause/cancel-aware waits and rate-aware chunk sizing.
+- [x] Local start/stop scheduling gate; settings accept local `YYYY-MM-DD HH:MM` times. Stop time prevents new starts; active downloads continue.
+- [x] Extension-based categories, SQLite history, schema migration and atomic JSON settings.
+- [x] Sensitive and malformed URLs are not written to history; legacy signed/credential URLs are purged.
+- [x] Desktop controls for concurrency, global speed limit, schedule and download folder.
+- [x] Concurrent queue-claim limit and parallel pause/resume/cancel lifecycle stress tests; current-head CI passes.
+- [ ] Editable category rules are intentionally deferred as an optional UI enhancement; built-in extension categories remain available.
+
+### Phase 3/4 — desktop UI
+- [x] Optional CustomTkinter desktop app; engine/CLI remain headless.
+- [x] Nepali default, English fallback and Hindi; locale-key parity tests.
+- [x] Validated dark/light JSON themes and live switching.
+- [x] Add URL, queue cards, pause/resume/cancel, folder selection and local history.
+- [x] Determinate/indeterminate progress bars, live speed/ETA and 60-second graph.
+- [x] First-run welcome/disclaimer/folder wizard and About dialog.
+- [x] Keyboard shortcuts Ctrl+N and Ctrl+Q.
+- [x] Clipboard monitoring is opt-in/off by default and requires confirmation.
+- [x] Browser handoff requests are routed to the UI thread and shown as normal queue cards.
+- [ ] Native Windows 10/11 GUI, HiDPI, Devanagari rendering and accessibility review (manual release gate).
+- [ ] Tray, native notifications, drag/drop and simple/advanced mode are deferred enhancements.
+
+### Phase 5 — protocol adapters
+- [x] FTP adapter; plaintext FTP requires explicit opt-in and credentials/path input are bounded and checked.
+- [x] FTPS uses a verified SSL context and protected data channel.
+- [x] FTP transfers restart rather than resume without a stable validator.
+- [x] Finite, unencrypted HLS media playlists; encrypted/DRM, master, live, byte-range, init-map, low-latency and unsupported playlist features are refused.
+- [x] HLS redirects use the safe redirect handler; HTTPS playlists cannot downgrade to HTTP segments.
+- [x] HLS playlist size and segment count are bounded; local HLS, FTP and FTPS test doubles cover byte-exact transfers and refusal paths.
+- [ ] Validate interoperability with independent FTP/FTPS servers and rights-cleared HLS test assets (manual release gate).
+
+### Phase 6 — browser handoff
+- [x] Optional loopback service binds only to 127.0.0.1.
+- [x] Fresh in-memory bearer token, constant-time token check, exact extension-origin allowlist, Host validation and bounded JSON body.
+- [x] Chromium Manifest V3 and temporary Firefox extension manifests; extension only sends a user-selected context-menu link.
+- [x] No page scanning, scraping, media sniffing, navigation interception or remote service.
+- [x] Exact extension origin is displayed for pairing; no broad clipboard permission is required.
+- [ ] Chrome, Edge and Firefox end-to-end testing on actual browsers and extension permission review (manual release gate).
+
+### Phase 7 — packaging
+- [x] cx_Freeze Windows build script and Inno Setup installer definition.
+- [x] Windows CI build and tag-based release workflow.
+- [x] Portable mode via `portable.flag`; settings/history stored in the adjacent `data/` folder.
+- [ ] Clean Windows 10/11 VM launch, install/upgrade/uninstall, data preservation and signing review (manual release gate).
+
+### Phase 9 — community and release preparation
+- [x] Contributor guide, code of conduct, security policy, privacy statement, legal boundaries, good-first-issue guide, translation/theme guides and issue/PR templates.
+- [x] Citation metadata, changelog and release-notes template.
+- [x] Added `scripts/check_docs.py` to validate repository-local Markdown link targets and keep `CITATION.cff` version aligned with the application version; CI and release workflows run it.
+- [x] Added `docs/MANUAL_QA_GUIDE.md` with Windows install/upgrade/uninstall, UI/accessibility, queue, browser, protocol and evidence-record procedures; actual execution remains a human release gate.
+- [ ] Original screenshots from an actual manually tested Windows release build.
+- [ ] Human trademark, privacy/legal, security and transitive-licence sign-off.
+- [ ] Maintainer sign-off after all manual release gates pass.
+
+## Validation and evidence
+
+- GitHub Actions run 533 passed on commit `2289b1ff089f9ea77d06f74e27f17146cd884fdc`: pytest, Ruff and dependency-notice checks passed on Python 3.12–3.15; the Windows executable and Inno Setup installer build also passed. [Run 533](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49022770756).
+- GitHub Actions run 534 passed on commit `7f150a4061241891ee6ca340b8fd7326c0e72e4e`: the full Python 3.12–3.15 test/lint/licence matrix and Windows build passed; the installer SHA-256 checksum was generated and included in the uploaded artifact. [Run 534](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49022975317).
+- GitHub Actions run 535 passed on commit `271fa49426bc948607e29ac69837fb7a183266bc`, validating the release workflow's checksum attachment changes. [Run 535](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49022978333).
+- GitHub Actions run 536 passed on commit `8a856abce090c283f4e128587425f664027ee9a9`: the Python 3.12–3.15 matrix, Windows tests, executable build, installer compilation, checksum generation and artifact upload all passed. [Run 536](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49023462036).
+- Tests use local generated HTTP fixtures and local protocol test doubles; no copyrighted third-party download sources are used.
+- CI evidence is automated build/test evidence only; it does not establish manual Windows GUI, clean-VM installer, independent protocol-server or real-browser validation.
+- Source commit `afe71b9fc6e86ae27bc221f30969e9d30532c73d` passed run 538: Python 3.12–3.15 tests, Ruff, dependency-notice checks, documentation link/version checks, Windows tests, executable build, Inno Setup installer compilation, checksum generation and artifact upload all succeeded. [Run 538](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49024200559).
+- Documentation follow-up commit `67474d71c49c76170f9e784a64ff8e61fc0fbeab` passed run 549. The latest main commit `9b9392d054a99601952dc3ce6898bcd5c2f702e0` passed run 556: Python 3.12–3.15 tests, Ruff, dependency-notice checks, documentation checks, Windows executable build, Inno Setup installer compilation, SHA-256 generation and artifact upload all succeeded. [Run 556](https://github.com/khemraj73-coder/KRB-DOWNLOADER/actions/runs/49025913235).
+- The Windows CI artifact `KRB-DOWNLOADER-Windows-CI` (26,655,849 bytes) was uploaded successfully by run 556; it expires on 2027-03-12. GitHub reports artifact archive digest `sha256:1720ce188ac79f3d471365abf8f84b57e861d51e82eb81db1715df9546dc79fb`.
+- No manual Windows desktop, clean-VM installer or real-browser test is claimed in this session.
+
+## Release blockers / human review
+
+- Trademark clearance for “KRB DOWNLOADER”.
+- Review all direct/transitive dependency and bundled asset licences and notices.
+- Human security review of URL/redirect handling, FTP credentials, FTPS certificate validation and browser-origin pairing.
+- Windows 10/11 GUI, Devanagari font rendering, HiDPI, keyboard/accessibility and performance testing.
+- Clean-VM install, upgrade, uninstall, portable-mode and data-retention testing.
+- Installer signing, trademark/legal review and clean-VM/real-browser/manual validation.
+- Release workflows now generate `Output/SHA256SUMS.txt`; verify the checksum against the published installer during release sign-off.
+- Do not tag or announce v1.0 while any critical automated or human gate remains open.
+- Documentation link/version checks are now part of both CI and tag-release workflows; latest fully completed current-head validation is run 556.

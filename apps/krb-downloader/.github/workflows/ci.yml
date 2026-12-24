@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[dev,gui]"
+      - run: python -m pytest
+      - run: python -m ruff check .
+      - run: python scripts/check_licenses.py
+      - run: python scripts/check_docs.py
+
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev,gui,build]"
+      - run: python -m pytest
+      - run: python -m ruff check .
+      - run: python scripts/check_licenses.py
+      - run: python scripts/check_docs.py
+      - run: python freeze.py build_exe
+      - run: choco install innosetup --yes --no-progress
+      - name: Export application version
+        run: python -c "from krb_downloader._meta import __version__; print('KRB_APP_VERSION=' + __version__)" >> $env:GITHUB_ENV
+      - run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\krb_downloader.iss'
+      - name: Generate installer checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash Output\KRB-DOWNLOADER-Setup.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  KRB-DOWNLOADER-Setup.exe" | Set-Content -Encoding ascii Output\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v6
+        with:
+          name: KRB-DOWNLOADER-Windows-CI
+          path: |
+            build/KRB-DOWNLOADER/**
+            Output/KRB-DOWNLOADER-Setup.exe
+            Output/SHA256SUMS.txt
