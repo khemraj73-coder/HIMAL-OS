@@ -9,7 +9,8 @@ OUT_DIR="$ROOT_DIR/out"
 VERSION="${HIMAL_VERSION:-$(cat "$ROOT_DIR/VERSION" 2>/dev/null | tr -d '[:space:]' || echo 0.3.0)}"
 ARCH="${HIMAL_ARCH:-amd64}"
 
-mkdir -p "$OUT_DIR"
+mkdir -p "$OUT_DIR" "$BUILD_DIR/config/includes.chroot/etc"
+printf '%s\n' "$VERSION" > "$BUILD_DIR/config/includes.chroot/etc/himal-version"
 cd "$BUILD_DIR"
 lb clean --purge || true
 

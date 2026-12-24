@@ -1,18 +1,20 @@
 #!/bin/bash
 set -e
 
-cat > /etc/os-release << 'EOF'
-PRETTY_NAME="HIMAL OS 0.3.0"
+HIMAL_VER="$(cat /etc/himal-version 2>/dev/null | tr -d '[:space:]' || echo 0.3.0-beta)"
+
+cat > /etc/os-release << EOF
+PRETTY_NAME="HIMAL OS ${HIMAL_VER}"
 NAME="HIMAL OS"
-VERSION_ID="0.3.0"
-VERSION="0.3.0"
+VERSION_ID="${HIMAL_VER}"
+VERSION="${HIMAL_VER}"
 ID=himalos
 ID_LIKE=debian
 HOME_URL="https://github.com/khemraj73-coder/HIMAL-OS"
 SUPPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 BUG_REPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 EOF
-echo "HIMAL OS 0.3.0" > /etc/issue
+echo "HIMAL OS ${HIMAL_VER}" > /etc/issue
 echo "Designed & Developed by Khemraj Bhattarai | Made in Nepal | For Everyone" >> /etc/issue
 echo "himalos" > /etc/hostname
 
