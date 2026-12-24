@@ -1,0 +1,51 @@
+name: Windows Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check & Test HIMAL OS Desktop
+        working-directory: desktop
+        run: |
+          npm run check
+          npm test
+
+      - name: Package Windows Portable Archive & SHA-256
+        run: |
+          New-Item -ItemType Directory -Force -Path out | Out-Null
+          $ver = (Get-Content VERSION -Raw).Trim()
+          $zip = "out/himal-os-desktop-$ver-windows-portable.zip"
+          Compress-Archive -Path desktop/server.mjs, desktop/package.json, desktop/lib, desktop/public, branding/wallpapers, branding/logo.svg, branding/logo.png, VERSION, LICENSE, README.md, SECURITY.md, CHANGELOG.md -DestinationPath $zip -Force
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path $zip -Leaf)" | Out-File -FilePath "$zip.sha256" -Encoding utf8
+          Get-Content "$zip.sha256"
+
+      - name: Upload Windows Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: himal-os-windows-portable
+          path: |
+            out/*windows-portable.zip
+            out/*windows-portable.zip.sha256
+          if-no-files-found: error
