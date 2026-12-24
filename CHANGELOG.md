@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.1] - 2026-12-23
+
+### Fixed
+- **Calamares sequence (`8e2dd38`):** Added `initramfs`, `grubcfg`, and `removeuser` to `exec` sequence.
+- **Version single source of truth (`c464ba2`):** `scripts/build-iso.sh` writes `/etc/himal-version` from `VERSION`; `010-himal-branding.hook.chroot` reads it for `/etc/os-release` and `/etc/issue`.
+- **Installed login & Wine32 (`885e358`):** Removed static `autologin-user=himal` from LightDM, enabled `i386` multiarch inside chroot for 32-bit Wine, and replaced silent theme clone failures with explicit `WARN:` logs using `Himal-Classic` naming.
+- **CI QEMU smoke test (`c3d12fe`):** Added both BIOS and UEFI (OVMF) boot assertions so CI fails if boot/kernel markers are not reached.
+- Updated `website/index.html`, `docs/ROADMAP.md`, and `docs/LIMITATIONS.md`.
+
+### Added
+- **Desktop UX:** Aero Snap (drag & `Alt+ArrowLeft/Right/Up`), `Alt+Tab`, Show Desktop corner, one-click Light/Dark & `EN / ने` tray toggles, **Ultra-Lite Mode**, **Task Manager**, **HIMAL App Store**, and approx. **BS (Bikram Sambat)** year display.
+- **CI & Docs:** `.github/workflows/windows-tauri.yml` (`windows-latest`), `docs/RUST_COMPONENTS.md`, and `docs/WINDOWS_TAURI_PACKAGING.md`.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
