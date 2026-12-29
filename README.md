@@ -25,6 +25,15 @@
 - `sw-update.js` मा cache एक-एक गरेर थपिन्छ; एउटा फाइल नभए पनि install असफल हुँदैन।
 - `os-release` र `/etc/issue` को संस्करण `VERSION` बाट आउँछ।
 
+## ISO build सुधार
+- ISO नाम: `out/himal-os-<version>-amd64.iso` र `out/himal-os-<version>-amd64.iso.sha256`।
+- Calamares installer settings Debian template अनुसार पूरा (unpackfs, grubcfg, bootloader-config, initramfs, sources-media, packages)।
+- नयाँ `himal-installer` लगायत desktop/application entry; Debian को पुरानो installer entry हटाइयो।
+- UEFI Secure Boot (shim-signed + signed grub) र BIOS दुवैबाट boot हुन्छ।
+- ISO boot: Nepal timezone, `en_US.UTF-8` locale, serial console (QEMU smoke test को लागि)।
+- Desktop/config फाइलबाट UTF-8 BOM हटाइयो; Calamares branding संस्करण `VERSION` सँग स्वचालित sync हुन्छ।
+- QEMU boot smoke test ले serial log मा boot marker (`login:`) खोज्छ।
+
 ## प्लेटफर्म सपोर्ट
 | प्लेटफर्म | स्टेटस |
 |----------|--------|

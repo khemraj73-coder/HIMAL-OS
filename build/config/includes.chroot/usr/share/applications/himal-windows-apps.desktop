@@ -1,9 +1,9 @@
 [Desktop Entry]
 Name=Windows Apps
 Name[ne]=विन्डोज एप्स
-Comment=Run Windows applications (best-effort)
+Comment=Run Windows applications (Wine wizard)
 Comment[ne]=विन्डोज एप्स चलाउनुहोस् (Wine)
-Exec=playonlinux
+Exec=/usr/local/bin/himal-windows-wizard
 Icon=wine
 Terminal=false
 Type=Application

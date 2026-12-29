@@ -14,15 +14,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-iso-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     container:
       image: debian:12
       options: --privileged
     steps:
-      - name: Install git and tools
-        run: apt-get update && apt-get install -y git ca-certificates curl python3
+      - name: Install git and basic tools
+        run: apt-get update && apt-get install -y --no-install-recommends git ca-certificates curl python3
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,7 +43,8 @@ jobs:
           ./scripts/daily-bump.sh
           git add VERSION README.md CHANGELOG.md manifest.json sw-update.js desktop-shell.js \
             build/config/includes.chroot/usr/share/himal/version \
-            build/config/includes.chroot/usr/share/himal/os-info.txt
+            build/config/includes.chroot/usr/share/himal/os-info.txt \
+            build/config/includes.chroot/etc/calamares/branding/himal/branding.desc
           if ! git diff --cached --quiet; then
             git commit -m "chore: दैनिक अपडेट v$(cat VERSION) [skip ci]"
             git push origin HEAD:main || echo "Version commit push skipped (check branch protection)."
@@ -46,32 +52,65 @@ jobs:
 
       - name: Read version
         id: version
-        run: echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
 
       - name: QA smoke test
         run: |
-          chmod +x scripts/qa-smoke.sh
+          chmod +x scripts/qa-smoke.sh scripts/build-iso.sh
           ./scripts/qa-smoke.sh
 
-      - name: Install build deps
+      - name: Install ISO build dependencies
         run: |
           dpkg --add-architecture i386 || true
           apt-get update
-          apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-efi \
-            grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin mtools dosfstools curl
+          apt-get install -y --no-install-recommends \
+            live-build debootstrap squashfs-tools xorriso \
+            isolinux syslinux-common syslinux-efi syslinux-utils \
+            grub-common grub-pc-bin grub-efi-amd64-bin grub-efi-ia32-bin \
+            mtools dosfstools parted cpio file librsvg2-bin apt-utils \
+            qemu-system-x86
 
       - name: Build ISO
         run: |
-          chmod +x scripts/build-iso.sh
           HIMAL_VERSION="${{ steps.version.outputs.version }}" ./scripts/build-iso.sh
 
-      - name: QEMU smoke test (basic)
+      - name: QEMU boot smoke test (best effort)
         run: |
-          apt-get install -y qemu-system-x86
-          ISO=$(ls -1 out/*.iso | head -n 1)
-          timeout 300 qemu-system-x86_64 -m 2048 -smp 2 -cdrom "$ISO" -boot d -nographic -serial mon:stdio > qemu-boot.log 2>&1 || true
-          tail -n 50 qemu-boot.log || true
-          echo "Smoke test log captured (best-effort)."
+          ISO="$(ls -1 out/*.iso | head -n 1)"
+          echo "Testing $ISO"
+          timeout 420 qemu-system-x86_64 -m 2048 -smp 2 -cdrom "$ISO" -boot d \
+            -display none -serial file:qemu-boot.log -no-reboot || true
+          tail -n 60 qemu-boot.log || true
+          if grep -qE 'login:|HIMAL OS|live-boot' qemu-boot.log; then
+            echo "QEMU boot smoke test: boot marker found."
+          else
+            echo "::warning::QEMU boot marker not found in serial log (best effort, release continues)."
+          fi
+
+      - name: Prepare release notes
+        run: |
+          ISO_NAME="$(basename "$(ls -1 out/*.iso | head -n 1)")"
+          SHA_NAME="$(basename "$(ls -1 out/*.iso.sha256 | head -n 1)")"
+          {
+            echo "## HIMAL OS v${{ steps.version.outputs.version }}"
+            echo ""
+            echo "Daily ISO build for **v${{ steps.version.outputs.version }}**."
+            echo ""
+            echo "### Files"
+            echo "- \`${ISO_NAME}\`"
+            echo "- \`${SHA_NAME}\`"
+            echo ""
+            echo "### SHA256"
+            echo '```'
+            cat out/*.iso.sha256
+            echo '```'
+            echo ""
+            echo "### Changelog"
+            sed -n '1,40p' CHANGELOG.md
+            echo ""
+            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > release-notes.md
+          cat release-notes.md
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
@@ -80,19 +119,18 @@ jobs:
           path: |
             out/*
             qemu-boot.log
+            release-notes.md
           if-no-files-found: error
+          retention-days: 14
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
           name: HIMAL OS v${{ steps.version.outputs.version }}
-          body: |
-            Daily HIMAL OS ISO build.
-
-            - Version: ${{ steps.version.outputs.version }}
-            - Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          body_path: release-notes.md
           files: |
             out/*.iso
-            out/*.sha256
+            out/*.iso.sha256
+          fail_on_unmatched_files: true
           generate_release_notes: false

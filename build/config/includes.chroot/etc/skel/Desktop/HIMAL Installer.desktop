@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Install HIMAL OS
+Name[ne]=हिमाल ओएस स्थापना गर्नुहोस्
+Comment=Install HIMAL OS to disk
+Comment[ne]=हिमाल ओएस डिस्कमा स्थापना गर्नुहोस्
+Exec=/usr/local/bin/himal-installer
+Icon=drive-harddisk
+Terminal=false
+Type=Application
+Categories=System;Settings;
+StartupNotify=true

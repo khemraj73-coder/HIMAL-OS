@@ -18,6 +18,25 @@ EOF
 echo "HIMAL OS ${HIMAL_VER}" > /etc/issue
 echo "Designed & Developed by Khemraj Bhattarai | Made in Nepal | For Everyone" >> /etc/issue
 echo "himalos" > /etc/hostname
+if [ -f /etc/hosts ] && ! grep -q 'himalos' /etc/hosts; then
+  echo "127.0.1.1 himalos" >> /etc/hosts || true
+fi
+
+# Keep Calamares installer branding version in sync with the image version.
+BRANDING="/etc/calamares/branding/himal/branding.desc"
+if [ -f "$BRANDING" ]; then
+  sed -i \
+    -e "s|^\([[:space:]]*version:[[:space:]]*\).*|\1\"${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*shortVersion:[[:space:]]*\).*|\1\"${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*versionedName:[[:space:]]*\).*|\1\"HIMAL OS ${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*shortVersionedName:[[:space:]]*\).*|\1\"HIMAL OS ${HIMAL_VER}\"|" \
+    "$BRANDING" || true
+fi
+
+# Replace Debian's installer launcher with the HIMAL installer entry.
+rm -f /usr/share/applications/install-debian.desktop
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+chmod +x /usr/local/bin/himal-installer 2>/dev/null || true
 
 # Locales (multilingual, including Nepali)
 if [ -f /etc/locale.gen ]; then
@@ -82,6 +101,10 @@ greeter-hide-users=false
 autologin-user=himal
 autologin-user-timeout=0
 EOF
+# Also write the main greeter config so the theme works on all greeter versions.
+if [ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf ]; then
+  cp -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf /etc/lightdm/lightdm-gtk-greeter.conf
+fi
 
 # HIMAL App Store branding (gnome-software frontend)
 mkdir -p /usr/share/applications
@@ -117,4 +140,3 @@ fi
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 fi
-

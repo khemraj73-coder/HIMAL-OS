@@ -31,6 +31,15 @@ if [ -f "$VERSION_FILE" ]; then printf '%s\n' "$NEW_VERSION" > "$VERSION_FILE"; 
 if [ -f build/config/includes.chroot/usr/share/himal/os-info.txt ]; then
   sed -i "s|HIMAL OS ${OLD_VERSION}|HIMAL OS ${NEW_VERSION}|g" build/config/includes.chroot/usr/share/himal/os-info.txt
 fi
+BRANDING="build/config/includes.chroot/etc/calamares/branding/himal/branding.desc"
+if [ -f "$BRANDING" ]; then
+  sed -i \
+    -e "s|^\([[:space:]]*version:[[:space:]]*\).*|\1\"${NEW_VERSION}\"|" \
+    -e "s|^\([[:space:]]*shortVersion:[[:space:]]*\).*|\1\"${NEW_VERSION}\"|" \
+    -e "s|^\([[:space:]]*versionedName:[[:space:]]*\).*|\1\"HIMAL OS ${NEW_VERSION}\"|" \
+    -e "s|^\([[:space:]]*shortVersionedName:[[:space:]]*\).*|\1\"HIMAL OS ${NEW_VERSION}\"|" \
+    "$BRANDING"
+fi
 
 if [ -f CHANGELOG.md ]; then
   TMP_CHANGELOG="$(mktemp)"
