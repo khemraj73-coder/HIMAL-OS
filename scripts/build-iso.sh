@@ -6,7 +6,8 @@ fi
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 OUT_DIR="$ROOT_DIR/out"
-VERSION="${HIMAL_VERSION:-0.1.0}"
+FILE_VERSION="$(tr -d '[:space:]' < "$ROOT_DIR/VERSION" 2>/dev/null || true)"
+VERSION="${HIMAL_VERSION:-${FILE_VERSION:-0.1.0}}"
 ARCH="${HIMAL_ARCH:-amd64}"
 
 mkdir -p "$OUT_DIR"

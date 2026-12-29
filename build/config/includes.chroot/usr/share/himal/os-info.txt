@@ -1,4 +1,4 @@
-HIMAL OS 0.1 Alpha
+HIMAL OS 0.5.0-alpha
 Free OS. Windows 7 look. Modern support.
 
 Designed & Developed by Khemraj Bhattarai

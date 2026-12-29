@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=HIMAL Timer & Stopwatch
+Name[ne]=हिमाल टाइमर
+Comment=Stopwatch and countdown timer
+Comment[ne]=स्टपवाच र टाइमर
+Exec=xdg-open /usr/share/himal/timer/index.html
+Icon=alarm-symbolic
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupNotify=true

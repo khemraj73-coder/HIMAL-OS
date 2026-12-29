@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# HIMAL Driver Check - collect missing firmware and unclaimed device info
+OUT="$HOME/himal-driver-report.txt"
+{
+  echo "HIMAL OS Driver Check"
+  echo "Date: $(date)"
+  echo "======================================"
+  echo "== Missing firmware (dmesg) =="
+  dmesg 2>/dev/null | grep -i "firmware" | tail -n 40 || echo "(dmesg not readable without root)"
+  echo ""
+  echo "== Unclaimed devices =="
+  lspci -nnk 2>/dev/null | grep -B1 -A3 -i "unclaimed" || echo "(none found)"
+  echo ""
+  echo "== Graphics =="
+  lspci -nnk 2>/dev/null | grep -A3 -Ei "vga|3d" || true
+  echo ""
+  echo "== Network =="
+  lspci -nnk 2>/dev/null | grep -A3 -Ei "network|ethernet" || true
+  echo ""
+  echo "== Audio =="
+  lspci -nnk 2>/dev/null | grep -A3 -Ei "audio" || true
+  echo ""
+  echo "== USB =="
+  lsusb 2>/dev/null || true
+} > "$OUT" 2>&1
+echo "Driver report saved: $OUT"
+echo "Send this file for hardware support: https://github.com/khemraj73-coder/HIMAL-OS/issues"

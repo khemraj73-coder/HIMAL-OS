@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# HIMAL USB Writer - write an ISO to a USB drive with safety checks
+set -u
+ISO="${1:-}"
+if [ -z "$ISO" ]; then
+  read -r -p "Path to HIMAL ISO file: " ISO
+fi
+if [ ! -f "$ISO" ]; then
+  echo "ISO file not found: $ISO"
+  exit 1
+fi
+echo "Available disks:"
+lsblk -d -o NAME,SIZE,TYPE,MODEL,RM 2>/dev/null || true
+echo ""
+read -r -p "Target disk name (for example sdb, without /dev/): " DEV
+DEV="${DEV#/dev/}"
+DEV="${DEV#/dev /dev/}"
+if [ ! -b "/dev/$DEV" ]; then
+  echo "Not a valid block device: /dev/$DEV"
+  exit 1
+fi
+ROOT_SRC="$(findmnt -n -o SOURCE / 2>/dev/null | sed 's/[0-9]*$//' || true)"
+if [ "/dev/$DEV" = "$ROOT_SRC" ]; then
+  echo "Refusing to write to the running system disk."
+  exit 1
+fi
+echo "Selected disk:"
+lsblk "/dev/$DEV" 2>/dev/null || true
+echo ""
+echo "WARNING: ALL DATA on /dev/$DEV will be erased."
+read -r -p "Type YES to continue: " CONFIRM
+if [ "$CONFIRM" != "YES" ]; then
+  echo "Cancelled."
+  exit 0
+fi
+echo "Writing $ISO to /dev/$DEV ..."
+if sudo dd if="$ISO" of="/dev/$DEV" bs=4M status=progress conv=fsync; then
+  sync
+  echo "Done. You can remove the USB drive."
+else
+  echo "Write failed. Check the USB drive and try again."
+  exit 1
+fi

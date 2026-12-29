@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Firewall
+Name[ne]=हिमाल फायरवाल
+Comment=Check and control the ufw firewall
+Exec=xfce4-terminal -e "/usr/local/bin/himal-firewall"
+Icon=security-high
+Terminal=false
+Type=Application
+Categories=Settings;System;
+StartupNotify=true

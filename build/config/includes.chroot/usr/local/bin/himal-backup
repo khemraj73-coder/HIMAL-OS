@@ -1,10 +1,36 @@
 #!/usr/bin/env bash
-# Simple backup helper (user files)
-set -e
-DEST="${1:-$HOME/HIMAL-Backup}"
+# HIMAL Backup - back up or restore user files
+set -u
+DEST="${HIMAL_BACKUP_DIR:-$HOME/HIMAL-Backup}"
+usage() {
+  echo "Usage: himal-backup              Create a backup in $DEST"
+  echo "       himal-backup --restore FILE  Restore a backup archive"
+  echo "       himal-backup --help"
+}
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then usage; exit 0; fi
+if [ "${1:-}" = "--restore" ]; then
+  FILE="${2:-}"
+  if [ -z "$FILE" ] || [ ! -f "$FILE" ]; then echo "Backup file not found: $FILE"; usage; exit 1; fi
+  read -r -p "Restore $FILE into HOME=$HOME ? (y/n): " a
+  [ "${a:-n}" = "y" ] || { echo "Cancelled."; exit 0; }
+  tar -xzf "$FILE" -C "$HOME" && echo "Restore complete."
+  exit $?
+fi
 mkdir -p "$DEST"
-STAMP=$(date +%Y%m%d-%H%M%S)
+STAMP="$(date +%Y%m%d-%H%M%S)"
 OUT="$DEST/himal-backup-$STAMP.tar.gz"
-tar -czf "$OUT" \
-  "$HOME/Documents" "$HOME/Desktop" "$HOME/Pictures" "$HOME/Music" "$HOME/Videos" 2>/dev/null || true
-echo "Backup created: $OUT"
+DIRS=()
+for d in Documents Desktop Pictures Music Videos Downloads; do
+  [ -d "$HOME/$d" ] && DIRS+=("$d")
+done
+if [ "${#DIRS[@]}" -eq 0 ]; then
+  echo "No user folders found to back up."
+  exit 1
+fi
+tar -czf "$OUT" --exclude='*.cache*' -C "$HOME" "${DIRS[@]}" 2>/dev/null || true
+if [ -f "$OUT" ]; then
+  echo "Backup created: $OUT"
+else
+  echo "Backup failed."
+  exit 1
+fi

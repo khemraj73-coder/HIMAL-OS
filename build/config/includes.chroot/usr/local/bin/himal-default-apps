@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# HIMAL Default Apps - set sensible default applications
+set -u
+set_default() {
+  local mime="$1" app="$2"
+  if [ -f "/usr/share/applications/$app" ] || [ -f "$HOME/.local/share/applications/$app" ] || command -v xdg-mime >/dev/null 2>&1; then
+    xdg-mime default "$app" "$mime" 2>/dev/null || true
+  fi
+}
+set_default "x-scheme-handler/http" "firefox-esr.desktop"
+set_default "x-scheme-handler/https" "firefox-esr.desktop"
+set_default "text/html" "firefox-esr.desktop"
+set_default "text/plain" "mousepad.desktop"
+set_default "application/pdf" "atril.desktop"
+set_default "inode/directory" "thunar.desktop"
+set_default "image/jpeg" "ristretto.desktop"
+set_default "image/png" "ristretto.desktop"
+set_default "video/mp4" "vlc.desktop"
+set_default "audio/mpeg" "parole.desktop"
+echo "Default apps set: Firefox (web), Mousepad (text), Atril (PDF), Thunar (files), Ristretto (images), VLC (video), Parole (audio)."

@@ -1,7 +1,24 @@
 #!/usr/bin/env bash
-set -e
+# HIMAL Update - update system, flatpak apps and firmware
+set -u
 echo "Updating HIMAL OS..."
-sudo apt update
-sudo apt -y upgrade
-flatpak update -y 2>/dev/null || true
-echo "Update complete."
+FAIL=0
+echo "== System packages (apt) =="
+sudo apt update && sudo apt -y upgrade && sudo apt -y dist-upgrade || FAIL=1
+echo "== Clean old packages =="
+sudo apt -y autoremove || true
+if command -v flatpak >/dev/null 2>&1; then
+  echo "== Flatpak apps =="
+  flatpak update -y || true
+fi
+if command -v fwupdmgr >/dev/null 2>&1; then
+  echo "== Firmware updates =="
+  fwupdmgr refresh --force || true
+  fwupdmgr get-updates || echo "No firmware updates available."
+fi
+if [ "$FAIL" -eq 0 ]; then
+  echo "Update complete."
+else
+  echo "Some packages did not update. Check the error above and try again."
+  exit 1
+fi

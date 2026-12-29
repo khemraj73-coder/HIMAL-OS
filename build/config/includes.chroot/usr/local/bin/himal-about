@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# HIMAL About - system info and version
+set -u
+VER="$(cat /usr/share/himal/version 2>/dev/null || echo unknown)"
+echo "=========================================="
+echo " HIMAL OS ${VER}"
+echo " Designed & Developed by Khemraj Bhattarai"
+echo " Made in Nepal | For Everyone"
+echo "=========================================="
+echo "Hostname : $(hostname 2>/dev/null || echo unknown)"
+echo "Kernel   : $(uname -srm 2>/dev/null || echo unknown)"
+echo "Desktop  : Xfce (HIMAL desktop layout)"
+echo "Uptime   : $(uptime -p 2>/dev/null || uptime 2>/dev/null || echo unknown)"
+echo "Memory   : $(free -h 2>/dev/null | awk '/^Mem:/{print $3" used / "$2" total"}' || echo unknown)"
+echo "Disk /   : $(df -h / 2>/dev/null | awk 'NR==2{print $3" used / "$2" total"}' || echo unknown)"
+echo "Network  : $(hostname -I 2>/dev/null | tr '\n' ' ')"
+echo "------------------------------------------"
+echo "GitHub   : https://github.com/khemraj73-coder/HIMAL-OS"
+echo "Issues   : https://github.com/khemraj73-coder/HIMAL-OS/issues"
+echo "Email    : khemraj73@gmail.com"
+echo "------------------------------------------"
+if [ -t 0 ]; then
+  read -r -p "Save this info to ~/himal-about.txt? (y/n): " a
+  if [ "${a:-n}" = "y" ]; then
+    {
+      echo "HIMAL OS ${VER}"
+      echo "Date: $(date)"
+      uname -a
+      lscpu 2>/dev/null | head -n 15
+      free -h
+      df -h /
+      ip -brief addr 2>/dev/null || true
+    } > "$HOME/himal-about.txt"
+    echo "Saved: $HOME/himal-about.txt"
+  fi
+fi
