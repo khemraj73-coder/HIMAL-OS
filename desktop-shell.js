@@ -3,7 +3,7 @@
 
 class HIMALDesktopShell {
   constructor() {
-    this.version = "2.1.0";
+    this.version = "0.3.1-alpha";
     this.platform = this.detectPlatform();
     this.modules = [];
   }

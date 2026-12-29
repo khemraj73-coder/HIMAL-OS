@@ -2,7 +2,7 @@
 // दैनिक स्वचालित अपडेट - ब्राउजर बन्द भए पनि पृष्ठभूमिमा काम गर्छ
 // प्लेटफर्म: Web, Windows, Mac, Linux, Android, iOS (PWA)
 
-const CACHE_NAME = 'himal-os-v2.1.0';
+const CACHE_NAME = 'himal-os-v0.3.1-alpha';
 const UPDATE_CHECK_INTERVAL = 60 * 60 * 1000; // हरेक १ घण्टामा जाँच
 
 self.addEventListener('install', (event) => {
