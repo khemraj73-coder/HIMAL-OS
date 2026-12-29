@@ -131,6 +131,22 @@ if command -v git >/dev/null 2>&1; then
   rm -rf "$TMPD"
 fi
 
+# Fallback themes if the Windows 7 clone failed (offline build or GitHub down).
+XS="/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+GREETER="/etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf"
+if [ ! -d "/usr/share/themes/Windows 7" ]; then
+  if [ -f "$XS" ]; then
+    sed -i '/name="ThemeName"/s/value="Windows 7"/value="Greybird"/; /name="IconThemeName"/s/value="Windows 7"/value="elementary-xfce"/' "$XS" || true
+  fi
+  if [ -f "$GREETER" ]; then
+    sed -i 's/^theme-name=.*/theme-name=Greybird/; s/^icon-theme-name=.*/icon-theme-name=elementary-xfce/' "$GREETER" || true
+    cp -f "$GREETER" /etc/lightdm/lightdm-gtk-greeter.conf || true
+  fi
+fi
+if [ ! -d "/usr/share/icons/Windows 7" ] && [ -f "$XS" ] && ! grep -q 'name="IconThemeName".*elementary-xfce' "$XS"; then
+  sed -i '/name="IconThemeName"/s/value="Windows 7"/value="elementary-xfce"/' "$XS" || true
+fi
+
 # Plymouth theme
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme -R himal || true

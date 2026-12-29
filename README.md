@@ -33,6 +33,7 @@
 - ISO boot: Nepal timezone, `en_US.UTF-8` locale, serial console (QEMU smoke test को लागि)।
 - Desktop/config फाइलबाट UTF-8 BOM हटाइयो; Calamares branding संस्करण `VERSION` सँग स्वचालित sync हुन्छ।
 - QEMU boot smoke test ले serial log मा boot marker (`login:`) खोज्छ।
+- ISO 2 GB भन्दा ठूलो भए workflow ले 1800 MB parts (`*.iso.partNN`) र `REASSEMBLE.txt` बनाएर release गर्छ।
 
 ## प्लेटफर्म सपोर्ट
 | प्लेटफर्म | स्टेटस |

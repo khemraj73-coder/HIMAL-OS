@@ -87,22 +87,43 @@ jobs:
             echo "::warning::QEMU boot marker not found in serial log (best effort, release continues)."
           fi
 
-      - name: Prepare release notes
+      - name: Prepare release assets
         run: |
-          ISO_NAME="$(basename "$(ls -1 out/*.iso | head -n 1)")"
-          SHA_NAME="$(basename "$(ls -1 out/*.iso.sha256 | head -n 1)")"
+          rm -rf release-assets && mkdir -p release-assets
+          ISO="$(ls -1 out/*.iso | head -n 1)"
+          ISO_NAME="$(basename "$ISO")"
+          SIZE=$(stat -c%s "$ISO")
+          LIMIT=$((2000 * 1024 * 1024))
+          if [ "$SIZE" -le "$LIMIT" ]; then
+            cp "$ISO" "release-assets/$ISO_NAME"
+            ASSET_NOTE="- \`$ISO_NAME\`"
+          else
+            echo "ISO is larger than 2 GB; splitting into parts for the GitHub Release."
+            split -b 1800M -d -a 2 "$ISO" "release-assets/$ISO_NAME.part"
+            {
+              echo "The ISO is larger than the GitHub Release 2 GB asset limit and is split into parts."
+              echo ""
+              echo "Reassemble and verify:"
+              echo '```'
+              echo "cat ${ISO_NAME}.part* > ${ISO_NAME}"
+              echo "sha256sum -c ${ISO_NAME}.sha256"
+              echo '```'
+            } > release-assets/REASSEMBLE.txt
+            ASSET_NOTE="- \`${ISO_NAME}.part*\` (split ISO parts; see REASSEMBLE.txt)"
+          fi
+          cp "out/${ISO_NAME}.sha256" "release-assets/$ISO_NAME.sha256"
           {
             echo "## HIMAL OS v${{ steps.version.outputs.version }}"
             echo ""
             echo "Daily ISO build for **v${{ steps.version.outputs.version }}**."
             echo ""
             echo "### Files"
-            echo "- \`${ISO_NAME}\`"
-            echo "- \`${SHA_NAME}\`"
+            echo "$ASSET_NOTE"
+            echo "- \`${ISO_NAME}.sha256\`"
             echo ""
             echo "### SHA256"
             echo '```'
-            cat out/*.iso.sha256
+            cat "out/${ISO_NAME}.sha256"
             echo '```'
             echo ""
             echo "### Changelog"
@@ -110,6 +131,7 @@ jobs:
             echo ""
             echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           } > release-notes.md
+          cp release-notes.md release-assets/
           cat release-notes.md
 
       - name: Upload ISO artifact
@@ -118,6 +140,7 @@ jobs:
           name: himal-os-iso-${{ steps.version.outputs.version }}
           path: |
             out/*
+            release-assets/*
             qemu-boot.log
             release-notes.md
           if-no-files-found: error
@@ -130,7 +153,6 @@ jobs:
           name: HIMAL OS v${{ steps.version.outputs.version }}
           body_path: release-notes.md
           files: |
-            out/*.iso
-            out/*.iso.sha256
+            release-assets/*
           fail_on_unmatched_files: true
           generate_release_notes: false

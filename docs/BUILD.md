@@ -33,6 +33,7 @@ Daily release:
 
 Notes:
 - First build downloads packages and takes time (30-60+ minutes on 2 cores).
-- The squashfs uses `xz` compression. Keep the ISO below 2048 MB because GitHub Release assets have a 2 GB limit; `build-iso.sh` prints a warning if it is larger.
+- The squashfs uses `xz` compression. GitHub Release assets have a 2 GB limit. If the ISO is larger than 2000 MB, the workflow splits it into 1800 MB parts (`*.iso.partNN`) and adds `REASSEMBLE.txt` with the `cat` command to join them; `build-iso.sh` prints a warning when the ISO is larger than 2000 MB.
+- If the Windows 7 theme clone fails during build, the hook falls back to `Greybird` + `elementary-xfce` themes.
 - QEMU boot test looks for the serial console boot marker (`login:`) in `qemu-boot.log`. It is informational only.
 - `wine`/i386 support needs the i386 architecture (bootstrap enables it).
