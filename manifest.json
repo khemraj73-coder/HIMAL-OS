@@ -1,0 +1,30 @@
+// HIMAL-OS PWA Manifest - सबै प्लेटफर्म सपोर्ट
+{
+  "name": "HIMAL-OS",
+  "short_name": "HIMAL-OS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait",
+  "version": "2.1.0",
+  "categories": ["os", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./logo.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
