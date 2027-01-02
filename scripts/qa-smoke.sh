@@ -2,22 +2,13 @@
 # QA smoke test - checks repo consistency without building an ISO.
 set -uo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT_DIR"
+cd "$ROOT_DIR" || exit 1
 FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
 ok() { echo "OK: $*"; }
 
 VERSION="$(tr -d '[:space:]' < VERSION 2>/dev/null || true)"
 if [ -z "$VERSION" ]; then fail "VERSION is empty"; else ok "VERSION=$VERSION"; fi
-
-# JSON validity (manifest.json must be valid JSON)
-if [ -f manifest.json ]; then
-  if python3 -c "import json,sys; d=json.load(open('manifest.json')); sys.exit(0 if d.get('version')==sys.argv[1] else 1)" "$VERSION" 2>/dev/null; then
-    ok "manifest.json is valid and version matches VERSION"
-  else
-    fail "manifest.json is invalid JSON or version mismatch"
-  fi
-fi
 
 # Bash syntax checks
 while IFS= read -r -d '' f; do
@@ -27,16 +18,15 @@ ok "bash syntax checked"
 
 # JS syntax checks
 if command -v node >/dev/null 2>&1; then
-  for f in desktop-shell.js sw-update.js; do
-    node --check "$f" || fail "JS syntax error: $f"
-  done
+  while IFS= read -r -d '' f; do node --check "$f" || fail "JS syntax error: $f"; done \
+    < <(find build/config/includes.chroot/usr/share/himal -name '*.js' -print0)
   ok "JS syntax checked"
 fi
 
 # Version consistency
-grep -q "himal-os-v${VERSION}" sw-update.js || fail "sw-update.js cache version mismatch"
-grep -q "this.version = \"${VERSION}\"" desktop-shell.js || fail "desktop-shell.js version mismatch"
-grep -q "# HIMAL-OS v${VERSION}" README.md || fail "README.md version mismatch"
+grep -q "window.HIMAL_VERSION = \"${VERSION}\"" build/config/includes.chroot/usr/share/himal/common/version.js || fail "version.js mismatch"
+grep -q "^<!-- version --> \*\*Version ${VERSION}\*\*" README.md || fail "README.md version mismatch"
+grep -q "## v${VERSION} " CHANGELOG.md || fail "CHANGELOG.md has no entry for v${VERSION}"
 grep -q "HIMAL OS ${VERSION}" build/config/includes.chroot/usr/share/himal/os-info.txt || fail "os-info.txt version mismatch"
 grep -q "version:.*\"${VERSION}\"" build/config/includes.chroot/etc/calamares/branding/himal/branding.desc || fail "calamares branding version mismatch"
 VF="build/config/includes.chroot/usr/share/himal/version"
@@ -53,7 +43,7 @@ fi
 # Desktop entries point to existing files/commands and have required keys
 APPS="build/config/includes.chroot/usr/share/applications"
 while IFS= read -r -d '' d; do
-  head -n 1 "$d" | grep -q '^\[Desktop Entry\]' || fail "desktop entry $(basename "$d") missing [Desktop Entry] header"
+  grep -q '^\[Desktop Entry\]' <(head -n 1 "$d") || fail "desktop entry $(basename "$d") missing [Desktop Entry] header"
   grep -q '^Name=' "$d" || fail "desktop entry $(basename "$d") missing Name="
   grep -q '^Type=' "$d" || fail "desktop entry $(basename "$d") missing Type="
   exec_line="$(grep -m1 '^Exec=' "$d" | cut -d= -f2- || true)"
@@ -118,6 +108,21 @@ if command -v python3 >/dev/null 2>&1 && python3 -c "import yaml" 2>/dev/null; t
     python3 -c "import sys, yaml; yaml.safe_load(open(sys.argv[1]))" "$wf" || fail "invalid YAML: $wf"
   done
   ok "workflow YAML checked"
+fi
+
+# License and branding
+grep -q "Copyright (c) 2026 Khemraj Bhattarai" LICENSE || fail "LICENSE must name Khemraj Bhattarai"
+if grep -rIil --exclude-dir=.git --exclude=qa-smoke.sh -e 'krb[ _-]\?studio' . >/dev/null 2>&1; then
+  fail "KRB STUDIO text found: $(grep -rIil --exclude-dir=.git --exclude=qa-smoke.sh -e 'krb[ _-]\?studio' . | tr '\n' ' ')"
+else
+  ok "no KRB STUDIO text"
+fi
+
+# Offline: HIMAL apps must not load scripts, styles or fonts from the internet.
+if grep -rnE '<(script|link)[^>]+(src|href)="https?://' build/config/includes.chroot/usr/share/himal >/dev/null 2>&1; then
+  fail "remote script/style in offline apps: $(grep -rlE '<(script|link)[^>]+(src|href)="https?://' build/config/includes.chroot/usr/share/himal | tr '\n' ' ')"
+else
+  ok "offline apps load no remote scripts/styles"
 fi
 
 if [ "$FAIL" -eq 0 ]; then

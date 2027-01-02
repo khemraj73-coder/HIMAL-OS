@@ -1,39 +1,97 @@
 <!doctype html>
 <html lang="ne">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>HIMAL OS Welcome</title>
+<link rel="stylesheet" href="../common/himal.css">
+<script src="../common/version.js"></script>
+<script src="../common/himal.js" defer></script>
 <style>
-body{margin:0;font-family:"Noto Sans Devanagari","Noto Sans",Segoe UI,Arial,sans-serif;background:#f3f7fb;color:#1f2a33}
-.hero{background:linear-gradient(135deg,#1f6fb2,#6fbce8);color:#fff;padding:34px 28px}
-.wrap{max-width:1000px;margin:0 auto;padding:20px}
-.card{background:#fff;border:1px solid #d8e5ef;border-radius:12px;padding:18px;margin:14px 0}
-h1{margin:0 0 8px;font-size:40px} h2{margin:0 0 10px;color:#1f5f96}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-.step{display:flex;gap:12px;align-items:flex-start}.num{background:#2f80c9;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 30px}
-.note{color:#4a5a66}
+.hero{background:linear-gradient(135deg,#1f6fb2,#0ea5e9);color:#fff;padding:clamp(20px,4vw,34px) 0}
+.wrap{max-width:1000px;margin:0 auto;padding:0 clamp(12px,3vw,20px)}
+h1{margin:0 0 6px;font-size:clamp(28px,5vw,40px)}
+.hero p{margin:4px 0}
+.card{padding:16px 18px;margin:14px 0}
+.card h2{margin:0 0 10px;color:var(--accent);font-size:1.15em}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.steps input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+.steps label b{display:block}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.apps a{display:flex;flex-direction:column;gap:4px;padding:14px;text-decoration:none;color:var(--fg);transition:transform .15s}
+.apps a:hover{transform:translateY(-2px)}
+.apps a span{font-size:26px}
+.apps a small{color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="hero"><div class="wrap">
   <h1>HIMAL OS</h1>
   <p>स्वागत छ! Welcome to HIMAL OS — Free, Fast, Nepali-ready.</p>
-  <p class="note" style="color:#eef7ff">Designed & Developed by Khemraj Bhattarai • Made in Nepal • For Everyone</p>
+  <p>Version <b data-himal-version>—</b> · Khemraj Bhattarai · KRB — Developer • Builder • Innovator</p>
 </div></div>
 <div class="wrap">
-  <div class="card"><h2>First Setup (पहिलो सेटअप)</h2>
-    <div class="step"><div class="num">1</div><div><b>Language / भाषा</b><br>Nepali (नेपाली) वा English छान्नुहोस्। नेपाली टाइप गर्न <b>Nepali Keyboard Setup</b> खोल्नुहोस् (Ctrl+Space).</div></div><br>
-    <div class="step"><div class="num">2</div><div><b>Wi-Fi / Network</b><br>Taskbar को network icon बाट Wi-Fi जडान गर्नुहोस्।</div></div><br>
-    <div class="step"><div class="num">3</div><div><b>Updates</b><br>Software updater वा terminal: <code>sudo apt update && sudo apt upgrade</code></div></div><br>
-    <div class="step"><div class="num">4</div><div><b>Apps</b><br><b>HIMAL App Store</b> बाट आवश्यक apps install गर्नुहोस् (Flatpak/Deb)।</div></div>
-  </div>
-  <div class="grid">
-    <div class="card"><h2>HIMAL App Store</h2><p>हजारौं apps install गर्नुहोस्।</p></div>
-    <div class="card"><h2>Windows Apps</h2><p>Wine/PlayOnLinux बाट Windows apps चलाउनुहोस् (best-effort)।</p></div>
-    <div class="card"><h2>हिमाल पात्रो</h2><p>BS/AD calendar र नेपाली चाडपर्व सूची।</p></div>
-    <div class="card"><h2>Backup</h2><p>HIMAL Backup वा Timeshift प्रयोग गर्नुहोस्।</p></div>
-  </div>
-  <div class="card"><h2>Support</h2><p>GitHub: github.com/khemraj73-coder/HIMAL-OS<br>Email: khemraj73@gmail.com</p></div>
+  <section class="card glass" aria-labelledby="setup-h">
+    <h2 id="setup-h">पहिलो सेटअप (First setup)</h2>
+    <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    <p class="himal-muted" id="progress-text" role="status"></p>
+    <ul class="steps" id="steps">
+      <li><input type="checkbox" id="s-lang"><label for="s-lang"><b>भाषा / Language</b>नेपाली टाइप गर्न Menu → <i>Nepali Keyboard Setup</i> खोल्नुहोस् (Ctrl+Space ले भाषा फेर्छ)।</label></li>
+      <li><input type="checkbox" id="s-net"><label for="s-net"><b>Wi-Fi / Network</b>Taskbar को network icon बाट जडान गर्नुहोस्। इन्टरनेट बिना पनि HIMAL एपहरू चल्छन्।</label></li>
+      <li><input type="checkbox" id="s-upd"><label for="s-upd"><b>Updates</b>Menu → <i>HIMAL Update</i>, वा terminal: <code>himal-update</code></label></li>
+      <li><input type="checkbox" id="s-apps"><label for="s-apps"><b>Apps</b><i>HIMAL App Store</i> बाट आवश्यक एप install गर्नुहोस् (Deb/Flatpak)।</label></li>
+      <li><input type="checkbox" id="s-backup"><label for="s-backup"><b>Backup</b><i>HIMAL Backup</i> वा Timeshift ले पहिलो backup बनाउनुहोस्।</label></li>
+    </ul>
+  </section>
+
+  <section class="card glass" aria-labelledby="apps-h">
+    <h2 id="apps-h">HIMAL एपहरू (offline)</h2>
+    <div class="apps">
+      <a class="glass" href="../calendar/index.html"><span>📅</span><b>हिमाल पात्रो</b><small>BS/AD calendar</small></a>
+      <a class="glass" href="../notes/index.html"><span>📝</span><b>Notes</b><small>नोट्स</small></a>
+      <a class="glass" href="../todo/index.html"><span>✅</span><b>To-Do</b><small>कामको सूची</small></a>
+      <a class="glass" href="../timer/index.html"><span>⏱️</span><b>Timer</b><small>Stopwatch</small></a>
+      <a class="glass" href="../shortcuts/index.html"><span>⌨️</span><b>Shortcuts</b><small>Keyboard</small></a>
+      <a class="glass" href="../apps/index.html"><span>🧩</span><b>App list</b><small>Recommended</small></a>
+      <a class="glass" href="../about/index.html"><span>ℹ️</span><b>About</b><small>Version · Update</small></a>
+    </div>
+  </section>
+
+  <section class="card glass">
+    <h2>Support</h2>
+    <p>GitHub: <a href="https://github.com/khemraj73-coder/HIMAL-OS" target="_blank" rel="noopener">khemraj73-coder/HIMAL-OS</a><br>Email: <a href="mailto:Khemraj73@gmail.com">Khemraj73@gmail.com</a></p>
+    <label class="himal-row"><input type="checkbox" id="no-autostart"> अर्को पटकदेखि login मा यो पेज नखोल्ने (Don't show at login)</label>
+    <p class="himal-muted">Terminal: <code>himal-welcome --disable-autostart</code> / <code>--enable-autostart</code></p>
+  </section>
 </div>
+<script>
+(function(){
+  var KEY="himal.welcome.steps";
+  var done={};
+  try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){done={};}
+  var boxes=[].slice.call(document.querySelectorAll("#steps input"));
+  function render(){
+    var n=boxes.filter(function(b){return b.checked;}).length;
+    document.getElementById("bar").style.width=(n/boxes.length*100)+"%";
+    document.getElementById("progress-text").textContent=n+" / "+boxes.length+" सकियो (done)";
+  }
+  boxes.forEach(function(b){
+    b.checked=!!done[b.id];
+    b.addEventListener("change",function(){done[b.id]=b.checked;
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(e){}
+      render();});
+  });
+  var na=document.getElementById("no-autostart");
+  na.checked=localStorage.getItem("himal.welcome.noAutostart")==="1";
+  na.addEventListener("change",function(){
+    try{localStorage.setItem("himal.welcome.noAutostart",na.checked?"1":"0");}catch(e){}
+    HIMAL.toast(na.checked?"Run: himal-welcome --disable-autostart":"Run: himal-welcome --enable-autostart");
+  });
+  render();
+})();
+</script>
 </body>
 </html>

@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HIMAL Notes</title>
+<link rel="stylesheet" href="../common/himal.css">
+<script src="../common/version.js"></script>
+<script src="../common/himal.js" defer></script>
+<script src="../common/himal-data.js"></script>
 <style>
 body{font-family:"Noto Sans Devanagari","Noto Sans",Segoe UI,Arial,sans-serif;background:#f4f8fb;margin:0;color:#1f2a33}
 .wrap{max-width:900px;margin:0 auto;padding:20px}
@@ -31,14 +35,18 @@ button.sec{background:#e6eef6;color:#1f5f96}
       <button id="save">Save Note</button>
       <input type="text" id="search" placeholder="Search notes..." style="flex:1;min-width:180px">
     </div>
-    <small id="msg" style="color:#667"></small>
+    <div class="row" style="margin-top:8px">
+      <button class="sec" id="export" type="button">Export backup</button>
+      <button class="sec" id="import" type="button">Import backup</button>
+    </div>
+    <small id="msg" style="color:#667" role="status"></small>
   </div>
   <div id="list"></div>
 </div>
 <script>
 const KEY='himal-notes-v1';
-let notes=JSON.parse(localStorage.getItem(KEY)||'[]');
-function saveAll(){localStorage.setItem(KEY,JSON.stringify(notes));}
+let notes=HIMALData.loadList(KEY);
+function saveAll(){HIMALData.saveList(KEY,notes);}
 function render(){
   const q=document.getElementById('search').value.toLowerCase();
   const list=document.getElementById('list'); list.innerHTML='';
@@ -64,6 +72,14 @@ document.getElementById('save').onclick=()=>{
   render();
 };
 document.getElementById('search').oninput=render;
+document.getElementById('export').onclick=()=>{HIMALData.exportList('himal-notes',notes);document.getElementById('msg').textContent='Backup downloaded ('+notes.length+' notes).';};
+document.getElementById('import').onclick=()=>HIMALData.pickFile((text,err)=>{
+  const msg=document.getElementById('msg');
+  if(err){msg.textContent=err.message;return;}
+  try{const r=HIMALData.mergeBackup('himal-notes',text,notes,n=>typeof n.title==='string'&&typeof n.body==='string');
+    notes=r.items.sort((a,b)=>(b.time||0)-(a.time||0));saveAll();render();msg.textContent=r.added+' notes imported.';}
+  catch(e){msg.textContent='Import failed: '+e.message;}
+});
 render();
 </script>
 </body>

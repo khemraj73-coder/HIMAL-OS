@@ -1,24 +1,176 @@
 #!/usr/bin/env bash
-# HIMAL Update - update system, flatpak apps and firmware
+# HIMAL Update - system updates plus verified HIMAL OS tool updates.
+# Copyright (c) 2026 Khemraj Bhattarai. All rights reserved.
+#
+#   himal-update                 update apt packages, Flatpak apps and firmware (default)
+#   himal-update --check         check GitHub Releases for a newer HIMAL OS version
+#   himal-update --self-update   download himal-os-tools .deb, verify SHA-256, install it
+#   himal-update --rollback      reinstall the previously installed himal-os-tools .deb
+#   himal-update --history       show the update history
+#
+# No account, no telemetry: the only request is to the public GitHub Releases API.
 set -u
-echo "Updating HIMAL OS..."
-FAIL=0
-echo "== System packages (apt) =="
-sudo apt update && sudo apt -y upgrade && sudo apt -y dist-upgrade || FAIL=1
-echo "== Clean old packages =="
-sudo apt -y autoremove || true
-if command -v flatpak >/dev/null 2>&1; then
-  echo "== Flatpak apps =="
-  flatpak update -y || true
-fi
-if command -v fwupdmgr >/dev/null 2>&1; then
-  echo "== Firmware updates =="
-  fwupdmgr refresh --force || true
-  fwupdmgr get-updates || echo "No firmware updates available."
-fi
-if [ "$FAIL" -eq 0 ]; then
-  echo "Update complete."
-else
-  echo "Some packages did not update. Check the error above and try again."
-  exit 1
-fi
+TMP_DIRS=""
+cleanup() { for d in $TMP_DIRS; do rm -rf "$d"; done; }
+trap cleanup EXIT
+
+REPO="khemraj73-coder/HIMAL-OS"
+API_URL="${HIMAL_API_URL:-https://api.github.com/repos/${REPO}/releases/latest}"
+VERSION_FILE="${HIMAL_VERSION_FILE:-/usr/share/himal/version}"
+CACHE_DIR="${HIMAL_CACHE_DIR:-/var/cache/himal/updates}"
+HISTORY="${HIMAL_HISTORY_FILE:-/var/log/himal-update.log}"
+TIMEOUT="${HIMAL_TIMEOUT:-15}"
+DRY_RUN="${HIMAL_DRY_RUN:-0}"
+
+SUDO=""
+if [ "$(id -u)" -ne 0 ] && [ "$DRY_RUN" != "1" ]; then SUDO="sudo"; fi
+
+log() {
+  local line
+  line="$(date '+%Y-%m-%d %H:%M:%S') $*"
+  echo "$line"
+  if [ "$DRY_RUN" = "1" ] || [ -w "$(dirname "$HISTORY")" ] || [ -w "$HISTORY" ]; then
+    echo "$line" >> "$HISTORY" 2>/dev/null || true
+  else
+    echo "$line" | $SUDO tee -a "$HISTORY" >/dev/null 2>&1 || true
+  fi
+}
+
+installed_version() { tr -d '[:space:]' < "$VERSION_FILE" 2>/dev/null || echo "0.0.0"; }
+
+# Prints 1 if $1 > $2, -1 if $1 < $2, 0 if equal (pre-release aware via sort -V).
+vercmp() {
+  local a="${1#v}" b="${2#v}"
+  [ "$a" = "$b" ] && { echo 0; return; }
+  # sort -V puts 1.0.0-alpha after 1.0.0; handle the release-vs-prerelease case explicitly.
+  if [ "${a%%-*}" = "${b%%-*}" ]; then
+    case "$a" in *-*) case "$b" in *-*) ;; *) echo -1; return ;; esac ;; *) echo 1; return ;; esac
+  fi
+  if [ "$(printf '%s\n%s\n' "$a" "$b" | sort -V | tail -n1)" = "$a" ]; then echo 1; else echo -1; fi
+}
+
+fetch_release() {
+  if ! command -v curl >/dev/null 2>&1; then echo "curl is required" >&2; return 2; fi
+  curl -fsSL --max-time "$TIMEOUT" -H "Accept: application/vnd.github+json" "$API_URL"
+}
+
+json_field() { python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get(sys.argv[1]) or "")' "$1"; }
+asset_url() {
+  python3 -c '
+import json, re, sys
+d = json.load(sys.stdin)
+pat = re.compile(sys.argv[1])
+for a in d.get("assets", []):
+    if pat.search(a.get("name", "")):
+        print(a["browser_download_url"]); break
+' "$1"
+}
+
+do_check() {
+  local rel latest cur cmp
+  if ! rel="$(fetch_release)"; then
+    echo "No internet or GitHub is unreachable — try again when you are online."
+    return 3
+  fi
+  latest="$(printf '%s' "$rel" | json_field tag_name)"; latest="${latest#v}"
+  cur="$(installed_version)"
+  [ -n "$latest" ] || { echo "Could not read the latest version."; return 4; }
+  cmp="$(vercmp "$latest" "$cur")"
+  if [ "$cmp" = "1" ]; then
+    echo "Update available: HIMAL OS ${latest} (installed ${cur})"
+    echo "Run: himal-update --self-update"
+    log "check: update available ${cur} -> ${latest}"
+    return 10
+  fi
+  echo "HIMAL OS ${cur} is up to date (latest ${latest})."
+  log "check: up to date ${cur}"
+  return 0
+}
+
+do_self_update() {
+  local rel latest cur deb_url sums_url tmp deb_name want got
+  if ! rel="$(fetch_release)"; then echo "No internet — nothing was changed."; return 3; fi
+  latest="$(printf '%s' "$rel" | json_field tag_name)"; latest="${latest#v}"
+  cur="$(installed_version)"
+  if [ "$(vercmp "$latest" "$cur")" != "1" ] && [ "${HIMAL_FORCE:-0}" != "1" ]; then
+    echo "Already on the latest version (${cur})."; return 0
+  fi
+  deb_url="$(printf '%s' "$rel" | asset_url '^himal-os-tools_.*_all\.deb$')"
+  sums_url="$(printf '%s' "$rel" | asset_url '^SHA256SUMS')"
+  if [ -z "$deb_url" ] || [ -z "$sums_url" ]; then
+    echo "The release has no himal-os-tools package or SHA256SUMS; open the release page instead:"
+    echo "https://github.com/${REPO}/releases/latest"
+    log "self-update: missing assets for ${latest}"
+    return 5
+  fi
+  tmp="$(mktemp -d)"
+  TMP_DIRS="${TMP_DIRS:-} $tmp"
+  deb_name="$(basename "$deb_url")"
+  echo "Downloading ${deb_name} ..."
+  if ! curl -fL --max-time 300 --progress-bar -o "$tmp/$deb_name" "$deb_url" \
+     || ! curl -fsSL --max-time "$TIMEOUT" -o "$tmp/SHA256SUMS" "$sums_url"; then
+    echo "Download failed — nothing was changed."; log "self-update: download failed ${latest}"; return 6
+  fi
+  want="$(awk -v f="$deb_name" '{n=$2; sub(/^\*/,"",n)} n==f{print $1}' "$tmp/SHA256SUMS")"
+  got="$(sha256sum "$tmp/$deb_name" | awk '{print $1}')"
+  if [ -z "$want" ] || [ "$want" != "$got" ]; then
+    echo "SHA-256 verification FAILED — the file was not installed."
+    log "self-update: checksum mismatch ${deb_name}"
+    return 7
+  fi
+  echo "SHA-256 verified: $got"
+  $SUDO mkdir -p "$CACHE_DIR"
+  # Keep the current package for rollback.
+  if [ -f "$CACHE_DIR/current.deb" ]; then $SUDO cp -f "$CACHE_DIR/current.deb" "$CACHE_DIR/previous.deb"; fi
+  if [ "$DRY_RUN" = "1" ]; then
+    echo "[dry-run] would install $deb_name"
+  elif ! $SUDO apt-get install -y "$tmp/$deb_name"; then
+    echo "Install failed — your previous version is unchanged."
+    log "self-update: install failed ${deb_name}"
+    return 8
+  fi
+  $SUDO cp -f "$tmp/$deb_name" "$CACHE_DIR/current.deb"
+  log "self-update: ${cur} -> ${latest} (${deb_name}, sha256 ${got})"
+  echo "HIMAL OS tools updated to ${latest}."
+}
+
+do_rollback() {
+  if [ ! -f "$CACHE_DIR/previous.deb" ]; then
+    echo "No previous version is saved, so there is nothing to roll back to."; return 9
+  fi
+  if [ "$DRY_RUN" = "1" ]; then echo "[dry-run] would reinstall previous.deb"
+  elif ! $SUDO apt-get install -y --allow-downgrades "$CACHE_DIR/previous.deb"; then
+    echo "Rollback failed."; log "rollback: failed"; return 8
+  fi
+  $SUDO cp -f "$CACHE_DIR/previous.deb" "$CACHE_DIR/current.deb"
+  log "rollback: reinstalled previous himal-os-tools"
+  echo "Rolled back to the previous HIMAL OS tools."
+}
+
+do_system() {
+  echo "Updating HIMAL OS..."
+  local fail=0
+  echo "== System packages (apt) =="
+  { $SUDO apt-get update && $SUDO apt-get -y upgrade && $SUDO apt-get -y dist-upgrade; } || fail=1
+  echo "== Clean old packages =="
+  $SUDO apt-get -y autoremove || true
+  if command -v flatpak >/dev/null 2>&1; then echo "== Flatpak apps =="; flatpak update -y || true; fi
+  if command -v fwupdmgr >/dev/null 2>&1; then
+    echo "== Firmware updates =="; fwupdmgr refresh --force || true
+    fwupdmgr get-updates || echo "No firmware updates available."
+  fi
+  echo "== HIMAL OS =="; do_check || true
+  if [ "$fail" -eq 0 ]; then log "system: update complete"; echo "Update complete."
+  else log "system: some packages failed"; echo "Some packages did not update. Check the error above and try again."; return 1; fi
+}
+
+case "${1:-}" in
+  --check) do_check ;;
+  --self-update) do_self_update ;;
+  --rollback) do_rollback ;;
+  --history) if [ -f "$HISTORY" ]; then tail -n 50 "$HISTORY"; else echo "No update history yet."; fi ;;
+  --version) installed_version ;;
+  -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
+  "") do_system ;;
+  *) echo "Unknown option: $1 (see --help)" >&2; exit 2 ;;
+esac

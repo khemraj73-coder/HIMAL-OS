@@ -1,7 +1,8 @@
-HIMAL OS 0.5.0-alpha
+HIMAL OS 0.5.0
 Free OS. Windows 7 look. Modern support.
 
-Designed & Developed by Khemraj Bhattarai
-Email: khemraj73@gmail.com
-Made in Nepal | For Everyone
-https://github.com/khemraj73-coder/HIMAL-OS
+Khemraj Bhattarai · KRB — Developer • Builder • Innovator
+Turning Ideas into Digital Reality.
+Email: Khemraj73@gmail.com
+GitHub: https://github.com/khemraj73-coder/HIMAL-OS
+Copyright (c) 2026 Khemraj Bhattarai. All rights reserved.

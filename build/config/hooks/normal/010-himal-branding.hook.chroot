@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-HIMAL_VER="$(tr -d '[:space:]' < /usr/share/himal/version 2>/dev/null || echo 0.5.0-alpha)"
-[ -n "$HIMAL_VER" ] || HIMAL_VER="0.5.0-alpha"
+HIMAL_VER="$(tr -d '[:space:]' < /usr/share/himal/version 2>/dev/null || echo 0.5.0)"
+[ -n "$HIMAL_VER" ] || HIMAL_VER="0.5.0"
 HIMAL_VER_ID="${HIMAL_VER%%-*}"
 cat > /etc/os-release << EOF
 PRETTY_NAME="HIMAL OS ${HIMAL_VER}"
@@ -16,7 +16,7 @@ SUPPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 BUG_REPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 EOF
 echo "HIMAL OS ${HIMAL_VER}" > /etc/issue
-echo "Designed & Developed by Khemraj Bhattarai | Made in Nepal | For Everyone" >> /etc/issue
+echo "Khemraj Bhattarai · KRB — Developer • Builder • Innovator | Made in Nepal" >> /etc/issue
 echo "himalos" > /etc/hostname
 if [ -f /etc/hosts ] && ! grep -q 'himalos' /etc/hosts; then
   echo "127.0.1.1 himalos" >> /etc/hosts || true
@@ -51,10 +51,12 @@ fi
 mkdir -p /usr/share/himal
 cat > /usr/share/himal/branding.txt << 'EOF'
 HIMAL OS
-Designed & Developed by Khemraj Bhattarai
-Email: khemraj73@gmail.com
-Made in Nepal
-For Everyone
+Khemraj Bhattarai
+KRB — Developer • Builder • Innovator
+Dream • Code • Build • Share.
+Turning Ideas into Digital Reality.
+Email: Khemraj73@gmail.com
+GitHub: @Khemraj73-coder
 EOF
 
 # Fast boot / light defaults

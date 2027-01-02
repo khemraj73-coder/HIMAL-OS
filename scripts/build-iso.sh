@@ -41,7 +41,7 @@ lb config \
   --debian-installer none \
   --bootappend-live "boot=live components quiet splash console=tty0 console=ttyS0,115200 username=himal hostname=himalos locales=en_US.UTF-8 keyboard-layouts=us timezone=Asia/Kathmandu utc=no" \
   --iso-application "HIMAL OS" \
-  --iso-publisher "HIMAL OS Project" \
+  --iso-publisher "Khemraj Bhattarai" \
   --iso-volume "HIMAL-OS-${VERSION}" \
   --image-name "${IMAGE_NAME}" \
   --checksums sha256 \

@@ -3,10 +3,10 @@ componentName: himal
 strings:
   productName:         "HIMAL OS"
   shortProductName:    "HIMAL OS"
-  version:             "0.5.0-alpha"
-  shortVersion:        "0.5.0-alpha"
-  versionedName:       "HIMAL OS 0.5.0-alpha"
-  shortVersionedName:  "HIMAL OS 0.5.0-alpha"
+  version:             "0.5.0"
+  shortVersion:        "0.5.0"
+  versionedName:       "HIMAL OS 0.5.0"
+  shortVersionedName:  "HIMAL OS 0.5.0"
   bootloaderEntryName: "HIMAL OS"
   productUrl:          "https://github.com/khemraj73-coder/HIMAL-OS"
 images:

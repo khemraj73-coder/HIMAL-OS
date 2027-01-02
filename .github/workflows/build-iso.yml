@@ -1,27 +1,29 @@
-name: Daily ISO Release
+name: Build ISO
 
+# Manual ISO build (takes a long time and a privileged container).
+# Release assets (.deb + SHA256SUMS) are published by release.yml on tags;
+# this workflow can attach the ISO to that release when it builds and fits 2 GB.
 on:
-  schedule:
-    # Daily at 02:00 UTC (07:45 Nepal time)
-    - cron: '0 2 * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    tags:
-      - 'v*'
+    inputs:
+      attach_to_release:
+        description: 'Attach the ISO to release v<VERSION> if it exists and is <= 2 GB'
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: daily-iso-${{ github.ref }}
+  group: iso-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    permissions:
+      contents: write
     container:
       image: debian:12
       options: --privileged
@@ -33,22 +35,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Daily version bump
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          git config user.name "HIMAL OS Bot"
-          git config user.email "actions@users.noreply.github.com"
-          chmod +x scripts/daily-bump.sh
-          ./scripts/daily-bump.sh
-          git add VERSION README.md CHANGELOG.md manifest.json sw-update.js desktop-shell.js \
-            build/config/includes.chroot/usr/share/himal/version \
-            build/config/includes.chroot/usr/share/himal/os-info.txt \
-            build/config/includes.chroot/etc/calamares/branding/himal/branding.desc
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: दैनिक अपडेट v$(cat VERSION) [skip ci]"
-            git push origin HEAD:main || echo "Version commit push skipped (check branch protection)."
-          fi
 
       - name: Read version
         id: version
@@ -87,72 +73,27 @@ jobs:
             echo "::warning::QEMU boot marker not found in serial log (best effort, release continues)."
           fi
 
-      - name: Prepare release assets
-        run: |
-          rm -rf release-assets && mkdir -p release-assets
-          ISO="$(ls -1 out/*.iso | head -n 1)"
-          ISO_NAME="$(basename "$ISO")"
-          SIZE=$(stat -c%s "$ISO")
-          LIMIT=$((2000 * 1024 * 1024))
-          if [ "$SIZE" -le "$LIMIT" ]; then
-            cp "$ISO" "release-assets/$ISO_NAME"
-            ASSET_NOTE="- \`$ISO_NAME\`"
-          else
-            echo "ISO is larger than 2 GB; splitting into parts for the GitHub Release."
-            split -b 1800M -d -a 2 "$ISO" "release-assets/$ISO_NAME.part"
-            {
-              echo "The ISO is larger than the GitHub Release 2 GB asset limit and is split into parts."
-              echo ""
-              echo "Reassemble and verify:"
-              echo '```'
-              echo "cat ${ISO_NAME}.part* > ${ISO_NAME}"
-              echo "sha256sum -c ${ISO_NAME}.sha256"
-              echo '```'
-            } > release-assets/REASSEMBLE.txt
-            ASSET_NOTE="- \`${ISO_NAME}.part*\` (split ISO parts; see REASSEMBLE.txt)"
-          fi
-          cp "out/${ISO_NAME}.sha256" "release-assets/$ISO_NAME.sha256"
-          {
-            echo "## HIMAL OS v${{ steps.version.outputs.version }}"
-            echo ""
-            echo "Daily ISO build for **v${{ steps.version.outputs.version }}**."
-            echo ""
-            echo "### Files"
-            echo "$ASSET_NOTE"
-            echo "- \`${ISO_NAME}.sha256\`"
-            echo ""
-            echo "### SHA256"
-            echo '```'
-            cat "out/${ISO_NAME}.sha256"
-            echo '```'
-            echo ""
-            echo "### Changelog"
-            sed -n '1,40p' CHANGELOG.md
-            echo ""
-            echo "Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          } > release-notes.md
-          cp release-notes.md release-assets/
-          cat release-notes.md
-
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
         with:
           name: himal-os-iso-${{ steps.version.outputs.version }}
           path: |
             out/*
-            release-assets/*
             qemu-boot.log
-            release-notes.md
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: HIMAL OS v${{ steps.version.outputs.version }}
-          body_path: release-notes.md
-          files: |
-            release-assets/*
-          fail_on_unmatched_files: true
-          generate_release_notes: false
+      - name: Attach ISO to release
+        if: ${{ inputs.attach_to_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apt-get install -y --no-install-recommends gh || true
+          ISO="$(ls -1 out/*.iso | head -n 1)"
+          SIZE=$(stat -c%s "$ISO")
+          if [ "$SIZE" -gt $((2000 * 1024 * 1024)) ]; then
+            echo "::warning::ISO is $((SIZE/1024/1024)) MB, above the 2 GB release asset limit; not attached."
+            exit 0
+          fi
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          gh release upload "v${{ steps.version.outputs.version }}" "$ISO" "$ISO.sha256" --clobber
