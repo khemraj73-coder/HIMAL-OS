@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Keyboard Shortcuts
+Name[ne]=हिमाल सर्टकट
+Comment=List of useful keyboard shortcuts
+Exec=xdg-open /usr/share/himal/shortcuts/index.html
+Icon=input-keyboard
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIMAL To-Do</title>
+<link rel="stylesheet" href="../common/himal.css">
+<script src="../common/version.js"></script>
+<script src="../common/himal.js" defer></script>
+<script src="../common/himal-data.js"></script>
+<style>
+body{font-family:"Noto Sans Devanagari","Noto Sans",Segoe UI,Arial,sans-serif;background:#f4f8fb;margin:0;color:#1f2a33}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{color:#1f5f96;margin:0 0 12px}
+.card{background:#fff;border:1px solid #d8e5ef;border-radius:12px;padding:16px;margin:12px 0}
+input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9dceb;border-radius:8px;font-size:15px}
+button{background:#2f80c9;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+button.sec{background:#e6eef6;color:#1f5f96}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e6eef6}
+.item:last-child{border-bottom:0}
+.item.done span{text-decoration:line-through;color:#889}
+.item span{flex:1}
+.x{background:#d9534f;padding:4px 10px}
+.row{display:flex;gap:8px;margin-top:10px}
+small{color:#667}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HIMAL To-Do / कामको सूची</h1>
+  <div class="card">
+    <div class="row">
+      <input type="text" id="task" placeholder="नयाँ काम लेख्नुहोस्... (New task)">
+      <button id="add">Add</button>
+    </div>
+    <small id="count" role="status"></small>
+    <div class="row" style="margin-top:8px">
+      <button class="sec" id="clear" type="button">Clear completed</button>
+      <button class="sec" id="export" type="button">Export</button>
+      <button class="sec" id="import" type="button">Import</button>
+    </div>
+    <div id="list" style="margin-top:10px"></div>
+  </div>
+</div>
+<script>
+const KEY='himal-todo-v1';
+let tasks=HIMALData.loadList(KEY);
+function saveAll(){HIMALData.saveList(KEY,tasks);}
+function render(){
+  const list=document.getElementById('list'); list.innerHTML='';
+  tasks.forEach(t=>{
+    const d=document.createElement('div'); d.className='item'+(t.done?' done':'');
+    const c=document.createElement('input'); c.type='checkbox'; c.checked=t.done;
+    c.onchange=()=>{t.done=c.checked;saveAll();render();};
+    const s=document.createElement('span'); s.textContent=t.text;
+    const x=document.createElement('button'); x.className='x'; x.textContent='x';
+    x.onclick=()=>{tasks=tasks.filter(y=>y.id!==t.id);saveAll();render();};
+    d.append(c,s,x); list.appendChild(d);
+  });
+  const left=tasks.filter(t=>!t.done).length;
+  document.getElementById('count').textContent=tasks.length? left+' काम बाँकी (remaining) • '+tasks.length+' total':'No tasks yet.';
+}
+function add(){
+  const i=document.getElementById('task'); const v=i.value.trim(); if(!v)return;
+  tasks.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:v,done:false});
+  i.value=''; saveAll(); render();
+}
+document.getElementById('add').onclick=add;
+document.getElementById('clear').onclick=()=>{const n=tasks.filter(t=>t.done).length;if(!n)return;
+  if(confirm('Remove '+n+' completed task(s)?')){tasks=tasks.filter(t=>!t.done);saveAll();render();}};
+document.getElementById('export').onclick=()=>HIMALData.exportList('himal-todo',tasks);
+document.getElementById('import').onclick=()=>HIMALData.pickFile((text,err)=>{
+  if(err){HIMAL.toast(err.message,'warn');return;}
+  try{const r=HIMALData.mergeBackup('himal-todo',text,tasks,t=>typeof t.text==='string');
+    tasks=r.items;saveAll();render();HIMAL.toast(r.added+' tasks imported.','ok');}
+  catch(e){HIMAL.toast('Import failed: '+e.message,'warn');}
+});
+document.getElementById('task').addEventListener('keydown',e=>{if(e.key==='Enter')add();});
+render();
+</script>
+</body>
+</html>

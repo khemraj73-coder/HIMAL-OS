@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: QA, lint and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
+          python -m pip install --upgrade pip pyyaml playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - name: QA smoke test (versions, desktop entries, package lists, license, offline)
+        run: bash scripts/qa-smoke.sh
+      - name: ShellCheck
+        run: shellcheck -S warning build/config/includes.chroot/usr/local/bin/himal-* scripts/*.sh tests/*.sh
+      - name: JS unit tests
+        run: node --test tests/unit.test.js
+      - name: himal-update integration tests
+        run: bash tests/test-himal-update.sh
+      - name: UI tests (4 screen sizes, offline, update popup, backup)
+        run: python tests/ui_test.py
+      - name: Build himal-os-tools .deb
+        run: |
+          ./scripts/build-deb.sh
+          dpkg-deb --contents out/himal-os-tools_*_all.deb | grep -q usr/local/bin/himal-update
+      - name: Install test (.deb)
+        run: |
+          sudo apt-get install -y ./out/himal-os-tools_*_all.deb
+          test "$(cat /usr/share/himal/version)" = "$(cat VERSION)"
+          /usr/local/bin/himal-update --version
+          HIMAL_DRY_RUN=1 /usr/local/bin/himal-about --cli </dev/null | grep -q "Khemraj Bhattarai"
+          sudo apt-get remove -y himal-os-tools
+          test ! -e /usr/local/bin/himal-update
+      - name: Upload screenshots and package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-output
+          path: |
+            tests/out/*.png
+            out/*.deb
+          retention-days: 7

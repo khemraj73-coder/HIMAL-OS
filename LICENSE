@@ -1,21 +1,34 @@
-MIT License
+HIMAL OS — Source-Available Proprietary License
 
-Copyright (c) 2026 HIMAL OS Contributors
+Copyright (c) 2026 Khemraj Bhattarai.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The HIMAL OS project files in this repository (build configuration, scripts,
+HIMAL applications, web pages, documentation, logos, artwork and branding) are
+the property of Khemraj Bhattarai. The source is published so that it can be
+read, reviewed and built for personal evaluation.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Unless explicitly authorized in writing by Khemraj Bhattarai, unauthorized
+copying, modification, redistribution, sublicensing and commercial exploitation
+are prohibited.
+
+You may:
+  - read the source and report issues or security problems;
+  - build and run HIMAL OS images on your own computers for personal use;
+  - install the official HIMAL OS releases published at
+    https://github.com/khemraj73-coder/HIMAL-OS/releases.
+
+Third-party software is NOT covered by this license. HIMAL OS images are built
+from Debian GNU/Linux and other third-party packages, each of which remains
+under its own license (see THIRD_PARTY_NOTICES.md and, inside an installed
+system, /usr/share/doc/<package>/copyright). Nothing in this license restricts
+the rights those licenses grant you.
+
+Releases published before v0.5.0 were distributed under the MIT License and
+remain available under those terms for those versions only.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Contact for permissions: Khemraj73@gmail.com

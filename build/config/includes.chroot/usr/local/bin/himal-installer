@@ -1,0 +1,21 @@
+#!/bin/bash
+# Launch the HIMAL OS installer (Calamares).
+set -u
+
+# live-build leaves a stale live /etc/fstab; Calamares needs it out of the way.
+if [ -f /etc/fstab ]; then
+  sudo mv -f /etc/fstab /etc/fstab.orig.calamares 2>/dev/null || true
+fi
+
+# Scale the Calamares window on HiDPI screens (Calamares 3.2).
+export QT_AUTO_SCREEN_SCALE_FACTOR=1
+
+xhost +si:localuser:root >/dev/null 2>&1 || true
+pkexec calamares
+RC=$?
+xhost -si:localuser:root >/dev/null 2>&1 || true
+
+if [ -f /etc/fstab.orig.calamares ]; then
+  sudo mv -f /etc/fstab.orig.calamares /etc/fstab 2>/dev/null || true
+fi
+exit $RC

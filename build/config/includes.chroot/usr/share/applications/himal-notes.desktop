@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=HIMAL Notes
+Name[ne]=हिमाल नोट्स
+Comment=Quick offline notes
+Comment[ne]=छिटो अफलाइन नोट्स
+Exec=xdg-open /usr/share/himal/notes/index.html
+Icon=accessories-text-editor
+Terminal=false
+Type=Application
+Categories=Office;Utility;
+StartupNotify=true

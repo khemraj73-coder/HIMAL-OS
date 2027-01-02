@@ -1,20 +1,42 @@
 #!/bin/bash
 set -e
 
-cat > /etc/os-release << 'EOF'
-PRETTY_NAME="HIMAL OS 0.1 Alpha"
+HIMAL_VER="$(tr -d '[:space:]' < /usr/share/himal/version 2>/dev/null || echo 0.5.0)"
+[ -n "$HIMAL_VER" ] || HIMAL_VER="0.5.0"
+HIMAL_VER_ID="${HIMAL_VER%%-*}"
+cat > /etc/os-release << EOF
+PRETTY_NAME="HIMAL OS ${HIMAL_VER}"
 NAME="HIMAL OS"
-VERSION_ID="0.1"
-VERSION="0.1 (Alpha)"
+VERSION_ID="${HIMAL_VER_ID}"
+VERSION="${HIMAL_VER}"
 ID=himalos
 ID_LIKE=debian
 HOME_URL="https://github.com/khemraj73-coder/HIMAL-OS"
 SUPPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 BUG_REPORT_URL="https://github.com/khemraj73-coder/HIMAL-OS/issues"
 EOF
-echo "HIMAL OS 0.1 Alpha" > /etc/issue
-echo "Designed & Developed by Khemraj Bhattarai | Made in Nepal | For Everyone" >> /etc/issue
+echo "HIMAL OS ${HIMAL_VER}" > /etc/issue
+echo "Khemraj Bhattarai · KRB — Developer • Builder • Innovator | Made in Nepal" >> /etc/issue
 echo "himalos" > /etc/hostname
+if [ -f /etc/hosts ] && ! grep -q 'himalos' /etc/hosts; then
+  echo "127.0.1.1 himalos" >> /etc/hosts || true
+fi
+
+# Keep Calamares installer branding version in sync with the image version.
+BRANDING="/etc/calamares/branding/himal/branding.desc"
+if [ -f "$BRANDING" ]; then
+  sed -i \
+    -e "s|^\([[:space:]]*version:[[:space:]]*\).*|\1\"${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*shortVersion:[[:space:]]*\).*|\1\"${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*versionedName:[[:space:]]*\).*|\1\"HIMAL OS ${HIMAL_VER}\"|" \
+    -e "s|^\([[:space:]]*shortVersionedName:[[:space:]]*\).*|\1\"HIMAL OS ${HIMAL_VER}\"|" \
+    "$BRANDING" || true
+fi
+
+# Replace Debian's installer launcher with the HIMAL installer entry.
+rm -f /usr/share/applications/install-debian.desktop
+rm -f /etc/xdg/autostart/calamares-desktop-icon.desktop
+chmod +x /usr/local/bin/himal-installer 2>/dev/null || true
 
 # Locales (multilingual, including Nepali)
 if [ -f /etc/locale.gen ]; then
@@ -29,10 +51,12 @@ fi
 mkdir -p /usr/share/himal
 cat > /usr/share/himal/branding.txt << 'EOF'
 HIMAL OS
-Designed & Developed by Khemraj Bhattarai
-Email: khemraj73@gmail.com
-Made in Nepal
-For Everyone
+Khemraj Bhattarai
+KRB — Developer • Builder • Innovator
+Dream • Code • Build • Share.
+Turning Ideas into Digital Reality.
+Email: Khemraj73@gmail.com
+GitHub: @Khemraj73-coder
 EOF
 
 # Fast boot / light defaults
@@ -53,11 +77,23 @@ if command -v ufw >/dev/null 2>&1; then
   ufw --force enable || true
 fi
 
-# Performance tweaks
+# Performance / smoothness tweaks
 cat > /etc/sysctl.d/99-himal.conf << 'EOF'
 vm.swappiness=10
 vm.vfs_cache_pressure=50
+vm.dirty_ratio=10
+vm.dirty_background_ratio=5
+fs.inotify.max_user_watches=524288
 EOF
+
+# zram swap settings (used by zram-tools)
+if [ -d /etc/default ]; then
+cat > /etc/default/zramswap << 'EOF'
+ALGO=lz4
+PERCENT=50
+PRIORITY=100
+EOF
+fi
 
 # Make live session easy (lightdm autologin for live user)
 mkdir -p /etc/lightdm/lightdm.conf.d
@@ -67,6 +103,10 @@ greeter-hide-users=false
 autologin-user=himal
 autologin-user-timeout=0
 EOF
+# Also write the main greeter config so the theme works on all greeter versions.
+if [ -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf ]; then
+  cp -f /etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf /etc/lightdm/lightdm-gtk-greeter.conf
+fi
 
 # HIMAL App Store branding (gnome-software frontend)
 mkdir -p /usr/share/applications
@@ -93,6 +133,22 @@ if command -v git >/dev/null 2>&1; then
   rm -rf "$TMPD"
 fi
 
+# Fallback themes if the Windows 7 clone failed (offline build or GitHub down).
+XS="/etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xsettings.xml"
+GREETER="/etc/lightdm/lightdm-gtk-greeter.conf.d/99-himal.conf"
+if [ ! -d "/usr/share/themes/Windows 7" ]; then
+  if [ -f "$XS" ]; then
+    sed -i '/name="ThemeName"/s/value="Windows 7"/value="Greybird"/; /name="IconThemeName"/s/value="Windows 7"/value="elementary-xfce"/' "$XS" || true
+  fi
+  if [ -f "$GREETER" ]; then
+    sed -i 's/^theme-name=.*/theme-name=Greybird/; s/^icon-theme-name=.*/icon-theme-name=elementary-xfce/' "$GREETER" || true
+    cp -f "$GREETER" /etc/lightdm/lightdm-gtk-greeter.conf || true
+  fi
+fi
+if [ ! -d "/usr/share/icons/Windows 7" ] && [ -f "$XS" ] && ! grep -q 'name="IconThemeName".*elementary-xfce' "$XS"; then
+  sed -i '/name="IconThemeName"/s/value="Windows 7"/value="elementary-xfce"/' "$XS" || true
+fi
+
 # Plymouth theme
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   plymouth-set-default-theme -R himal || true
@@ -102,4 +158,3 @@ fi
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 fi
-

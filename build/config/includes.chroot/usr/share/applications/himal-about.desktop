@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL About
+Name[ne]=हिमाल बारेमा
+Comment=About HIMAL OS, version and updates
+Exec=/usr/local/bin/himal-about
+Icon=help-about
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true

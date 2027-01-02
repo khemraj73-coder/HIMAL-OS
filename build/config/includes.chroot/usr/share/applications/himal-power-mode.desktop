@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Power Mode
+Name[ne]=हिमाल पावर मोड
+Comment=Switch between power saver, balanced and performance
+Exec=xfce4-terminal -e "/usr/local/bin/himal-power-mode"
+Icon=preferences-system-power
+Terminal=false
+Type=Application
+Categories=Settings;System;
+StartupNotify=true

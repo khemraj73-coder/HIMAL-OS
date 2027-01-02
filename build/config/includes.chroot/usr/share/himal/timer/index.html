@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HIMAL Timer &amp; Stopwatch</title>
+<link rel="stylesheet" href="../common/himal.css">
+<script src="../common/version.js"></script>
+<script src="../common/himal.js" defer></script>
+<style>
+body{font-family:"Noto Sans Devanagari","Noto Sans",Segoe UI,Arial,sans-serif;background:#f4f8fb;margin:0;color:#1f2a33}
+.wrap{max-width:760px;margin:0 auto;padding:20px}
+h1{color:#1f5f96;margin:0 0 12px}
+.card{background:#fff;border:1px solid #d8e5ef;border-radius:12px;padding:16px;margin:12px 0;text-align:center}
+.big{font-size:44px;font-weight:700;color:#1f5f96;font-variant-numeric:tabular-nums;margin:8px 0}
+button{background:#2f80c9;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;margin:3px}
+button.sec{background:#e6eef6;color:#1f5f96}
+input{width:70px;padding:8px;font-size:16px;border:1px solid #c9dceb;border-radius:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HIMAL Timer &amp; Stopwatch</h1>
+  <div class="card">
+    <h3>Stopwatch</h3>
+    <div class="big" id="sw">00:00:00.0</div>
+    <button id="swStart">Start</button>
+    <button class="sec" id="swReset">Reset</button>
+  </div>
+  <div class="card">
+    <h3>Countdown Timer</h3>
+    <div>
+      <input id="min" type="number" min="0" max="999" value="5"> min
+      <input id="sec" type="number" min="0" max="59" value="0"> sec
+    </div>
+    <div class="big" id="cd">00:00</div>
+    <button id="cdStart">Start</button>
+    <button class="sec" id="cdStop">Stop</button>
+  </div>
+</div>
+<script>
+let swMs=0,swRun=false,swLast=0,swTimer=null;
+function fmt(ms){
+  const t=Math.max(0,ms); const m=Math.floor(t/60000),s=Math.floor(t%60000/1000),d=Math.floor(t%1000/100);
+  return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+'.'+d;
+}
+document.getElementById('swStart').onclick=function(){
+  if(swRun){swRun=false;clearInterval(swTimer);this.textContent='Start';return;}
+  swRun=true;swLast=performance.now();this.textContent='Stop';
+  swTimer=setInterval(()=>{const n=performance.now();swMs+=n-swLast;swLast=n;document.getElementById('sw').textContent=fmt(swMs);},100);
+};
+document.getElementById('swReset').onclick=()=>{swRun=false;clearInterval(swTimer);swMs=0;document.getElementById('sw').textContent='00:00:00.0';document.getElementById('swStart').textContent='Start';};
+let cdLeft=0,cdTimer=null;
+function showCd(){const t=Math.max(0,cdLeft);document.getElementById('cd').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();const g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;o.start();g.gain.setValueAtTime(0.2,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.6);o.stop(c.currentTime+0.7);}catch(e){}
+  try{document.title='TIME UP!';}catch(e){}
+}
+document.getElementById('cdStart').onclick=()=>{
+  clearInterval(cdTimer);
+  const m=parseInt(document.getElementById('min').value||'0',10);
+  const s=parseInt(document.getElementById('sec').value||'0',10);
+  cdLeft=(m*60+s)||(cdLeft||0);
+  if(cdLeft<=0){showCd();return;}
+  showCd();
+  cdTimer=setInterval(()=>{cdLeft--;showCd();if(cdLeft<=0){clearInterval(cdTimer);beep();alert('Time is up / समय सकियो!');}},1000);
+};
+document.getElementById('cdStop').onclick=()=>{clearInterval(cdTimer);};
+showCd();
+</script>
+</body>
+</html>

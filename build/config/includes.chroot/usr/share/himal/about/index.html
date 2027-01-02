@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>About HIMAL OS</title>
+<link rel="stylesheet" href="../common/himal.css">
+<script src="../common/version.js"></script>
+<script src="../common/himal.js" defer></script>
+<style>
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(14,165,233,.35),transparent 60%),
+  radial-gradient(900px 500px at 110% 10%,rgba(31,111,178,.35),transparent 60%),var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(12px,3vw,32px)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:center;padding:clamp(16px,3vw,28px)}
+.logo3d{width:clamp(84px,16vw,140px);aspect-ratio:1;border-radius:28px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.08));border:1px solid var(--line);
+  box-shadow:0 18px 40px rgba(14,70,120,.28),inset 0 1px 0 rgba(255,255,255,.6);transform:perspective(600px) rotateX(8deg) rotateY(-12deg);
+  transition:transform .4s ease}
+.logo3d:hover{transform:perspective(600px) rotateX(0) rotateY(0) translateY(-3px)}
+.logo3d img{width:72%}
+h1{margin:0;font-size:clamp(26px,4.5vw,44px);letter-spacing:-.5px}
+.ver{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:999px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;animation:himal-glow 3s ease-in-out infinite}
+@keyframes himal-glow{0%,100%{box-shadow:0 0 0 0 rgba(14,165,233,.45)}50%{box-shadow:0 0 0 8px rgba(14,165,233,0)}}
+.ver b{display:inline-block;animation:himal-rise .8s ease-out both}
+@keyframes himal-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:14px}
+.card{padding:16px 18px}
+.card h2{margin:0 0 8px;font-size:1.1em;color:var(--accent)}
+.card ul{margin:0;padding-left:18px}
+.brand{padding:clamp(16px,3vw,26px);margin-top:14px;text-align:center}
+.brand .name{font-size:clamp(20px,3.4vw,30px);font-weight:800;margin:0}
+.brand .tag{font-weight:700;color:var(--accent);margin:4px 0}
+.brand p{margin:6px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+#upd-status{min-height:1.5em}
+footer{margin:18px 0 8px;text-align:center;color:var(--muted);font-size:.9em}
+@media (max-width:480px){.hero{grid-template-columns:1fr;text-align:center}.logo3d{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="himal-topbar">
+    <a href="../welcome/index.html">← HIMAL Welcome</a>
+    <div class="himal-row">
+      <button class="himal-btn" id="theme" type="button" aria-label="Toggle theme">◐ Theme</button>
+      <button class="himal-btn" id="lang" type="button">EN / ने</button>
+    </div>
+  </div>
+
+  <section class="hero glass" aria-label="HIMAL OS">
+    <div class="logo3d"><img src="../logo.svg" alt="HIMAL OS logo"></div>
+    <div>
+      <h1>HIMAL OS</h1>
+      <p data-i18n="desc">हल्का, छिटो र नेपाली-तयार Debian 12 आधारित डेस्कटप अपरेटिङ सिस्टम — पुराना कम्प्युटरमा पनि सहज।</p>
+      <span class="ver">Version <b data-himal-version>—</b></span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card glass">
+      <h2 data-i18n="feat">मुख्य विशेषता</h2>
+      <ul>
+        <li>Xfce Windows-7 शैलीको परिचित डेस्कटप</li>
+        <li>नेपाली locale, फन्ट र IBus नेपाली किबोर्ड</li>
+        <li>BS पात्रो, Notes, To-Do, Timer — पूरा offline</li>
+        <li>zram, earlyoom, tlp — कम RAM मा पनि छिटो</li>
+        <li>UFW firewall पूर्वनिर्धारित रूपमा सक्रिय</li>
+        <li>SHA-256 जाँच सहितको HIMAL Update</li>
+      </ul>
+    </section>
+    <section class="card glass">
+      <h2 data-i18n="upd">अपडेट</h2>
+      <dl class="kv">
+        <dt>Installed</dt><dd data-himal-version>—</dd>
+        <dt>Latest</dt><dd id="latest">—</dd>
+        <dt>Channel</dt><dd>GitHub Releases (stable)</dd>
+      </dl>
+      <p id="upd-status" class="himal-muted" role="status"></p>
+      <div class="himal-row">
+        <button class="himal-btn primary" id="check" type="button" data-i18n="check">अपडेट जाँच्नुहोस्</button>
+        <a class="himal-btn" id="rel" href="https://github.com/khemraj73-coder/HIMAL-OS/releases" target="_blank" rel="noopener">Release notes</a>
+      </div>
+      <p class="himal-muted">Terminal: <code>himal-update --self-update</code> · <code>himal-update --rollback</code></p>
+    </section>
+    <section class="card glass">
+      <h2 data-i18n="lic">लाइसेन्स</h2>
+      <p>Copyright © 2026 Khemraj Bhattarai. All rights reserved.</p>
+      <p class="himal-muted">HIMAL OS का आफ्नै फाइलहरू source-available proprietary license अन्तर्गत छन्। Debian र अन्य तेस्रो-पक्ष सफ्टवेयर आ-आफ्नै license मा रहन्छन् (/usr/share/doc/*/copyright)।</p>
+    </section>
+    <section class="card glass">
+      <h2 data-i18n="links">सम्पर्क र लिङ्क</h2>
+      <dl class="kv">
+        <dt>GitHub</dt><dd><a href="https://github.com/khemraj73-coder/HIMAL-OS" target="_blank" rel="noopener">khemraj73-coder/HIMAL-OS</a></dd>
+        <dt>Issues</dt><dd><a href="https://github.com/khemraj73-coder/HIMAL-OS/issues" target="_blank" rel="noopener">Report a problem</a></dd>
+        <dt>Email</dt><dd><a href="mailto:Khemraj73@gmail.com">Khemraj73@gmail.com</a></dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="brand glass" aria-label="Developer">
+    <p class="name">Khemraj Bhattarai</p>
+    <p class="tag">KRB — Developer • Builder • Innovator</p>
+    <p>AI-powered software builder passionate about creating innovative applications, smart solutions, and open-source projects.</p>
+    <p>🚀 Dream • Code • Build • Share.</p>
+    <p class="himal-muted">📧 Khemraj73@gmail.com · 💻 GitHub: @Khemraj73-coder</p>
+    <p><b>Turning Ideas into Digital Reality.</b></p>
+  </section>
+  <footer>HIMAL OS <span data-himal-version></span> · Made in Nepal</footer>
+</div>
+<script>
+(function(){
+  var EN={desc:"A light, fast, Nepali-ready desktop operating system based on Debian 12 — smooth even on older computers.",
+    feat:"Highlights",upd:"Updates",lic:"License",links:"Contact & links",check:"Check for updates"};
+  var NE={};
+  document.querySelectorAll("[data-i18n]").forEach(function(n){NE[n.dataset.i18n]=n.textContent;});
+  function applyLang(){var l=localStorage.getItem("himal.lang")==="en"?EN:NE;
+    document.documentElement.lang=l===EN?"en":"ne";
+    document.querySelectorAll("[data-i18n]").forEach(function(n){n.textContent=l[n.dataset.i18n];});}
+  document.getElementById("lang").onclick=function(){
+    try{localStorage.setItem("himal.lang",localStorage.getItem("himal.lang")==="en"?"ne":"en");}catch(e){}
+    applyLang();};
+  document.getElementById("theme").onclick=function(){
+    var cur=document.documentElement.getAttribute("data-theme");HIMAL.setTheme(cur==="dark"?"light":"dark");};
+  var st=document.getElementById("upd-status");
+  document.getElementById("check").onclick=function(){
+    var b=this;b.disabled=true;st.textContent="…";
+    HIMAL.checkForUpdate().then(function(r){
+      b.disabled=false;
+      if(r.latest)document.getElementById("latest").textContent=r.latest;
+      if(r.status==="update"){st.textContent=HIMAL.t("title")+": "+r.latest;HIMAL.showPopup(r);}
+      else if(r.status==="latest"){st.textContent=HIMAL.t("latest");}
+      else if(r.status==="offline"){st.textContent=HIMAL.t("offline");}
+      else{st.textContent=HIMAL.t("failed");}
+    });
+  };
+  applyLang();
+})();
+</script>
+</body>
+</html>

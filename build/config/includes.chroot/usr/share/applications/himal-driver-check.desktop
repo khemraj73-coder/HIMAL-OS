@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Driver Check
+Name[ne]=हिमाल ड्राइभर जाँच
+Comment=Find missing firmware and driver issues
+Exec=xfce4-terminal -e "/usr/local/bin/himal-driver-check"
+Icon=applications-system
+Terminal=false
+Type=Application
+Categories=System;Utility;
+StartupNotify=true

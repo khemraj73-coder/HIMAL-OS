@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=HIMAL To-Do
+Name[ne]=हिमाल काम सूची
+Comment=Simple task list
+Comment[ne]=सरल कामको सूची
+Exec=xdg-open /usr/share/himal/todo/index.html
+Icon=emblem-ok-symbolic
+Terminal=false
+Type=Application
+Categories=Office;Utility;
+StartupNotify=true

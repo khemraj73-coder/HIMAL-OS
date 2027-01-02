@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)publish, e.g. v0.5.0'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build, verify and publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Version must match tag
+        run: |
+          V="$(tr -d '[:space:]' < VERSION)"
+          [ "v$V" = "$TAG" ] || { echo "VERSION $V does not match tag $TAG"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+      - name: QA and tests
+        run: |
+          bash scripts/qa-smoke.sh
+          node --test tests/unit.test.js
+          bash tests/test-himal-update.sh
+      - name: Build .deb and checksums
+        run: |
+          ./scripts/build-deb.sh
+          cd out && sha256sum himal-os-tools_*_all.deb > SHA256SUMS && cat SHA256SUMS
+      - name: Install test
+        run: |
+          sudo apt-get install -y ./out/himal-os-tools_*_all.deb
+          test "$(cat /usr/share/himal/version)" = "$VERSION"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="docs/release-notes/${TAG}.md"
+          [ -f "$NOTES" ] || { echo "Missing $NOTES"; exit 1; }
+          { cat "$NOTES"; echo; echo '### SHA-256'; echo '```'; cat out/SHA256SUMS; echo '```'; } > notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/himal-os-tools_*_all.deb out/SHA256SUMS --clobber
+            gh release edit "$TAG" --notes-file notes.md --draft=false
+          else
+            gh release create "$TAG" out/himal-os-tools_*_all.deb out/SHA256SUMS \
+              --title "HIMAL OS $TAG" --notes-file notes.md --verify-tag
+          fi

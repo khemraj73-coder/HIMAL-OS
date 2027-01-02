@@ -1,2 +1,21 @@
 #!/usr/bin/env bash
-xdg-open /usr/share/himal/welcome/index.html >/dev/null 2>&1 &
+# HIMAL Welcome - opens the offline welcome guide.
+# Copyright (c) 2026 Khemraj Bhattarai. All rights reserved.
+set -u
+PAGE="/usr/share/himal/welcome/index.html"
+USER_AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/himal-welcome.desktop"
+case "${1:-}" in
+  --disable-autostart)
+    mkdir -p "$(dirname "$USER_AUTOSTART")"
+    printf '[Desktop Entry]\nType=Application\nName=HIMAL Welcome\nExec=/usr/local/bin/himal-welcome\nHidden=true\n' > "$USER_AUTOSTART"
+    echo "HIMAL Welcome will no longer open at login."; exit 0 ;;
+  --enable-autostart)
+    rm -f "$USER_AUTOSTART"
+    echo "HIMAL Welcome will open at login."; exit 0 ;;
+  -h|--help)
+    echo "Usage: himal-welcome [--disable-autostart|--enable-autostart]"; exit 0 ;;
+esac
+if [ ! -f "$PAGE" ]; then
+  echo "Welcome page not found: $PAGE" >&2; exit 1
+fi
+xdg-open "$PAGE" >/dev/null 2>&1 &

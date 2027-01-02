@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=HIMAL Default Apps
+Name[ne]=हिमाल पूर्वनिर्धारित एप्स
+Comment=Set default web browser, editor, PDF and file manager
+Exec=xfce4-terminal -e "/usr/local/bin/himal-default-apps"
+Icon=applications-internet
+Terminal=false
+Type=Application
+Categories=Settings;
+StartupNotify=true

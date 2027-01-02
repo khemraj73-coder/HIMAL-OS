@@ -1,0 +1,13 @@
+# Bootloader and partitioning support for the live ISO and Calamares installer
+grub-common
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-ia32-bin
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+os-prober
+mtools
+dosfstools
+parted
+lvm2

@@ -18,3 +18,4 @@ build/config/chroot/
 build/config/binary/
 build/config/source/
 build/auto/
+/tests/out/
